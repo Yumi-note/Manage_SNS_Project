@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外テックニュース日本語まとめ</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a0f1d;
+            --panel: rgba(13, 20, 36, 0.92);
+            --line: rgba(132, 152, 187, 0.25);
+            --text: #eef3ff;
+            --muted: #adc1dd;
+            --accent: #7dd3fc;
+            --accent-strong: #38bdf8;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 26%),
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 20%),
+                linear-gradient(180deg, #07101f 0%, #0b1327 48%, #0a0f1d 100%);
+            color: var(--text);
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(18, 27, 48, 0.96), rgba(10, 17, 32, 0.96));
+            box-shadow: var(--shadow);
+        }
+
+        .hero-nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3.3rem);
+            line-height: 1.1;
+        }
+
+        .timestamp,
+        .description {
+            color: var(--muted);
+        }
+
+        .control-panel {
+            margin: 20px 0 28px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .control-header h2 {
+            margin: 0 0 6px;
+        }
+
+        .control-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        #search-input {
+            width: min(100%, 360px);
+            min-height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .category-btn {
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #06111f;
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .article-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .article-card {
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(12, 18, 34, 0.96), rgba(14, 22, 39, 0.9));
+            box-shadow: var(--shadow);
+        }
+
+        .card-topline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .category-chip,
+        .source-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .source-chip {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+        }
+
+        .article-title {
+            margin: 0 0 10px;
+            font-size: clamp(1.45rem, 2vw, 2rem);
+            line-height: 1.35;
+        }
+
+        .article-original-title {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        .security-alert {
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .article-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .article-section h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .article-paragraph {
+            margin: 0 0 14px;
+            color: #dce7f8;
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .company-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .company-link,
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(125, 211, 252, 0.3);
+        }
+
+        .company-link {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .article-actions {
+            margin-top: 22px;
+        }
+
+        .footer {
+            padding: 28px 8px 40px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 6px 0;
+        }
+
+        .action-link.primary {
+            color: #06111f;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #22d3ee);
+            border-color: transparent;
+        }
+
+        @media (max-width: 720px) {
+            .page-shell {
+                padding: 14px;
+            }
+
+            .hero,
+            .control-panel,
+            .article-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .control-header {
+                align-items: stretch;
+            }
+
+            #search-input {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-nav">
+                <a class="nav-link" href="../../index.html">HOME</a>
+                <a class="nav-link" href="../index.html">この日の記事一覧</a>
+            </div>
+            <div class="hero-copy">
+                <p class="eyebrow">Global Tech News Digest</p>
+                <h1>海外テックニュース 日本語まとめ</h1>
+                <p class="timestamp">2026年12月3日 12:59 JST に収集した記事を掲載しています。</p>
+                <p class="description">各カードには本文寄りの日本語訳を掲載し、記事中で触れた企業は別ページの解説リンクとして分離しています。</p>
+            </div>
+        </header>
+
+        <section class="control-panel">
+            <div class="control-header">
+                <div>
+                    <h2>記事を探す</h2>
+                    <p>カテゴリとキーワードで一覧を絞り込めます。</p>
+                </div>
+                <input type="text" id="search-input" placeholder="タイトル・本文・媒体名で検索">
+            </div>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">すべて (30)</button>
+<button class="category-btn" data-category="AI/ML" style="--accent:#10b981">🤖 AI/ML (28)</button>
+<button class="category-btn" data-category="Mobile" style="--accent:#6366f1">📱 Mobile (1)</button>
+<button class="category-btn" data-category="Startups" style="--accent:#8b5cf6">🚀 Startups (1)</button>
+            </div>
+        </section>
+
+        <main class="article-list" id="articles-container">
+            <article class="article-card" data-category="AI/ML" data-index="1">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">This geothermal startup is betting lasers can slash drilling costs 95%</h2>
+    <p class="article-original-title">原題: <em>This geothermal startup is betting lasers can slash drilling costs 95%</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">For geothermal energy developers, drilling time is money.The faster a well can be drilled, the quicker it can start generating electricity.A new startup, TerraWave Energy , says its laser-powered drill rig can more than double drilling speed while also accessing deep, superhot rock.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">For geothermal energy developers, drilling time is money.The faster a well can be drilled, the quicker it can start generating electricity.A new startup, TerraWave Energy , says its laser-powered drill rig can more than double drilling speed while also accessing deep, superhot rock.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/03/this-geothermal-startup-is-betting-lasers-can-slash-drilling-costs-95/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="2">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Tiger Global in talks to back India&#x27;s BharatPe at a steep valuation cut</h2>
+    <p class="article-original-title">原題: <em>Tiger Global in talks to back India&#x27;s BharatPe at a steep valuation cut</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Tiger Global is in talks to lead a new funding round for fintech BharatPe at a steep discount to its peak valuation, TechCrunch has learned.This would mark a rare investment by the New York-based firm into an Indian startup.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Tiger Global is in talks to lead a new funding round for fintech BharatPe at a steep discount to its peak valuation, TechCrunch has learned.This would mark a rare investment by the New York-based firm into an Indian startup.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/techcrunch.html" target="_blank" rel="noopener noreferrer" class="company-link">TechCrunch の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/02/tiger-global-in-talks-to-back-indias-bharatpe-at-a-steep-valuation-cut/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="3">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">OpenAI reverses Cursor cutoff after new deal with SpaceX</h2>
+    <p class="article-original-title">原題: <em>OpenAI reverses Cursor cutoff after new deal with SpaceX</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">In August, OpenAI brazenly declared it would cut off Cursor’s access to its models starting November 12 because SpaceX had bought the AI coding product.OpenAI and Elon Musk, SpaceX’s CEO, had spent the early part of 2026 duking it out in court, with much mudslinging and acrimony on both sides.When November 12 arrived, OpenAI said it would extend the cut-off date.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">In August, OpenAI brazenly declared it would cut off Cursor’s access to its models starting November 12 because SpaceX had bought the AI coding product.OpenAI and Elon Musk, SpaceX’s CEO, had spent the early part of 2026 duking it out in court, with much mudslinging and acrimony on both sides.When November 12 arrived, OpenAI said it would extend the cut-off date.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a> <a href="companies/spacex.html" target="_blank" rel="noopener noreferrer" class="company-link">SpaceX の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/02/openai-reverses-cursor-cutoff-after-new-deal-with-spacex/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="4">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">AI legal startup Manifest buys a boutique law firm, launching what could be a bigger roll-up trend</h2>
+    <p class="article-original-title">原題: <em>AI legal startup Manifest buys a boutique law firm, launching what could be a bigger roll-up trend</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">AI legal startup Manifest on Wednesday announced it has acquired DiRaimondo &amp; Schroeder, a 14-year-old New York immigration law firm, as part of its push to become a law firm, not just a legal tech vendor.Manifest even goes so far as to say the deal could be the first AI-native law firm roll-up in the U.S.(Lawhive, a venture-backed AI legal startup, got there first in the U.K.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">AI legal startup Manifest on Wednesday announced it has acquired DiRaimondo &amp; Schroeder, a 14-year-old New York immigration law firm, as part of its push to become a law firm, not just a legal tech vendor.Manifest even goes so far as to say the deal could be the first AI-native law firm roll-up in the U.S.(Lawhive, a venture-backed AI legal startup, got there first in the U.K.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/02/ai-legal-startup-manifest-buys-a-boutique-law-firm-launching-what-could-be-a-bigger-roll-up-trend/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="5">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Apple&#x27;s rocky iPhone Duo rollout continues with screen shortage at retail stores</h2>
+    <p class="article-original-title">原題: <em>Apple&#x27;s rocky iPhone Duo rollout continues with screen shortage at retail stores</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Apple’s iPhone Duo has been one of the most hotly anticipated tech releases this year, but its arrival has not come without hiccups.The foldable phone, which represents Apple’s first entrance into that market, has suffered a rash of screen cracks that the company has downplayed as only impacting a small minority of devices.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Apple’s iPhone Duo has been one of the most hotly anticipated tech releases this year, but its arrival has not come without hiccups.The foldable phone, which represents Apple’s first entrance into that market, has suffered a rash of screen cracks that the company has downplayed as only impacting a small minority of devices.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/02/apples-rocky-iphone-duo-rollout-continues-with-screen-shortage-at-retail-stores/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="6">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">2026 showed that Windows cannot be Xbox</h2>
+    <p class="article-original-title">原題: <em>2026 showed that Windows cannot be Xbox</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. It seemed like a Windows-Xbox hybrid was the future, but no longer.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. It seemed like a Windows-Xbox hybrid was the future, but no longer.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/games/1048947/windows-is-not-future-of-xbox-editorial-2026-helix-ally" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="7">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Anthropic, OpenAI, and others push for urgent upgrade to advanced encryption</h2>
+    <p class="article-original-title">原題: <em>Anthropic, OpenAI, and others push for urgent upgrade to advanced encryption</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. ‘Do not ignore this. Do not underestimate it. ’﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. ‘Do not ignore this. Do not underestimate it. ’﻿</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/ai-artificial-intelligence/1049263/cisa-anthropic-openai-cryptographic-security-statement" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="8">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Nvidia’s head lawyer just made Jensen Huang look even worse</h2>
+    <p class="article-original-title">原題: <em>Nvidia’s head lawyer just made Jensen Huang look even worse</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Lawmakers described Tim Teter as “forthright” but said his testimony contradicted Huang’s.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Lawmakers described Tim Teter as “forthright” but said his testimony contradicted Huang’s.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/policy/1049204/tim-teter-jensen-huang-congress-interview" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="9">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">GameStop is auctioning off the ‘Game Informer Vault’</h2>
+    <p class="article-original-title">原題: <em>GameStop is auctioning off the ‘Game Informer Vault’</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. You can now bid for ‘more than 14,000 cataloged items’ from Game Informer’s archives. ﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. You can now bid for ‘more than 14,000 cataloged items’ from Game Informer’s archives. ﻿</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/games/1049178/gamestop-game-informer-vault-auction" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="10">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The iPhone Duo might have more hinge issues</h2>
+    <p class="article-original-title">原題: <em>The iPhone Duo might have more hinge issues</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Some iPhone Duo owners have reportedly observed ‘bubbling’ below the screen around the hinge.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Some iPhone Duo owners have reportedly observed ‘bubbling’ below the screen around the hinge.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1049165/iphone-duo-hinge-issues-repairs" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="11">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Our Favorite Mattress of All Time Is Still on Sale for Cyber Monday</h2>
+    <p class="article-original-title">原題: <em>Our Favorite Mattress of All Time Is Still on Sale for Cyber Monday</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The Helix Midnight Luxe mattress has been a favorite of the WIRED Reviews Team for years.And for good reason.It&#x27;s a hybrid mattress , which is our choice for most people because it gives the best of both worlds: top foam comfort layers above and an individually wrapped coil support system below.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The Helix Midnight Luxe mattress has been a favorite of the WIRED Reviews Team for years.And for good reason.It&#x27;s a hybrid mattress , which is our choice for most people because it gives the best of both worlds: top foam comfort layers above and an individually wrapped coil support system below.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/helix-cyber-monday-sale-12-3-2026/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="12">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Peloton’s Biggest Treadmill Made Me a Faster Runner</h2>
+    <p class="article-original-title">原題: <em>Peloton’s Biggest Treadmill Made Me a Faster Runner</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Few things I’ve tested in the past few years have garnered more interest from friends and family than the Peloton’s Tread+ Vision treadmill.“How is it?” coworkers would whisper.“I heard you have that Peloton,” friends would text.Depending on whether they saw it in person or in a photo, someone was guaranteed to exclaim either “Wow, it’s huge!” or “It’s quite reasonably sized!</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Few things I’ve tested in the past few years have garnered more interest from friends and family than the Peloton’s Tread+ Vision treadmill.“How is it?” coworkers would whisper.“I heard you have that Peloton,” friends would text.Depending on whether they saw it in person or in a photo, someone was guaranteed to exclaim either “Wow, it’s huge!” or “It’s quite reasonably sized!</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/review/review-peloton-tread-plus-vision/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="13">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Asus’ $2,500 Xbox Gaming Handheld Bundle Is an Expensive Flex</h2>
+    <p class="article-original-title">原題: <em>Asus’ $2,500 Xbox Gaming Handheld Bundle Is an Expensive Flex</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The first-ever Xbox handheld gaming PC arrived last year—the ROG Xbox Ally and ROG Xbox Ally X —as a collaboration between Asus and Microsoft, with a familiar control layout and the Xbox app front-loaded as the default interface.They were solid handhelds , certainly compared to Asus’ own earlier, unaffiliated ROG Ally .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The first-ever Xbox handheld gaming PC arrived last year—the ROG Xbox Ally and ROG Xbox Ally X —as a collaboration between Asus and Microsoft, with a familiar control layout and the Xbox app front-loaded as the default interface.They were solid handhelds , certainly compared to Asus’ own earlier, unaffiliated ROG Ally .</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/microsoft.html" target="_blank" rel="noopener noreferrer" class="company-link">Microsoft の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/review/asus-rog-xbox-ally-x20-anniversary-bundle/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="14">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">‘Do Not Ignore This’: Tech Giants Sound Urgent Alarm on New Threats to Encryption</h2>
+    <p class="article-original-title">原題: <em>‘Do Not Ignore This’: Tech Giants Sound Urgent Alarm on New Threats to Encryption</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A coalition of tech titans have urged organizations around the world to update their cryptography to more secure standards “as soon as possible,” to protect communications systems and other digital infrastructure from increasingly capable artificial intelligence models.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A coalition of tech titans have urged organizations around the world to update their cryptography to more secure standards “as soon as possible,” to protect communications systems and other digital infrastructure from increasingly capable artificial intelligence models.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/amazon.html" target="_blank" rel="noopener noreferrer" class="company-link">Amazon の解説</a> <a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a> <a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a> <a href="companies/microsoft.html" target="_blank" rel="noopener noreferrer" class="company-link">Microsoft の解説</a> <a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/openai-and-anthropic-among-those-to-sound-big-alarm-over-global-cyber-security/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Mobile" data-index="15">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#6366f1">📱 Mobile</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Grab These Great Gifts for Your White Elephant Party</h2>
+    <p class="article-original-title">原題: <em>Grab These Great Gifts for Your White Elephant Party</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">You Can’t Escape the white elephant parties.My friend who hosts an annual white elephant debated sending out an invite before October even began, and my mother’s ornament-themed white elephant is happening this upcoming weekend.On top of all your regular Christmas and holiday shopping, trying to pick a gift that won’t embarrass you at multiple gift exchanges feels like mental torture.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">You Can’t Escape the white elephant parties.My friend who hosts an annual white elephant debated sending out an invite before October even began, and my mother’s ornament-themed white elephant is happening this upcoming weekend.On top of all your regular Christmas and holiday shopping, trying to pick a gift that won’t embarrass you at multiple gift exchanges feels like mental torture.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/gallery/best-white-elephant-gifts-2026/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="16">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">AMD gives Ryzen 8000 lineup a second run with 7 new variants</h2>
+    <p class="article-original-title">原題: <em>AMD gives Ryzen 8000 lineup a second run with 7 new variants</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">New chip models match old variants, with 100 MHz trimmed off the clock speed.Without any announcement, AMD added seven new processors to its Ryzen 8000 desktop series.As reported by Wccftech , the new chips will be part of the existing Zen 4 lineup.The processors were discovered via fresh product pages on the AMD website .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">New chip models match old variants, with 100 MHz trimmed off the clock speed.Without any announcement, AMD added seven new processors to its Ryzen 8000 desktop series.As reported by Wccftech , the new chips will be part of the existing Zen 4 lineup.The processors were discovered via fresh product pages on the AMD website .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/gadgets/2026/12/amd-gives-ryzen-8000-lineup-a-second-run-with-seven-new-variants/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="17">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Amazon just broke its own record for the largest launch contract in history</h2>
+    <p class="article-original-title">原題: <em>Amazon just broke its own record for the largest launch contract in history</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Blue Origin will supplant United Launch Alliance as Amazon Leo’s leading launch provider.Amazon and Blue Origin, the top two contributors to Jeff Bezos’s net worth, announced a deal Thursday to launch more than 5,000 next-generation broadband satellites on 120 flights of the New Glenn rocket.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Blue Origin will supplant United Launch Alliance as Amazon Leo’s leading launch provider.Amazon and Blue Origin, the top two contributors to Jeff Bezos’s net worth, announced a deal Thursday to launch more than 5,000 next-generation broadband satellites on 120 flights of the New Glenn rocket.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/amazon.html" target="_blank" rel="noopener noreferrer" class="company-link">Amazon の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/space/2026/12/amazon-just-broke-its-own-record-for-the-largest-launch-contract-in-history/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="18">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Here&#x27;s what we know about China&#x27;s recent test of a space weapon</h2>
+    <p class="article-original-title">原題: <em>Here&#x27;s what we know about China&#x27;s recent test of a space weapon</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The test unfolded several hundred miles above Earth in late October.China has tested a space-based weapon, the Pentagon confirmed Wednesday, in another sign of the accelerating militarization of space.The orbital test follows an admission by the US military in September that it has deployed its own space weapons.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The test unfolded several hundred miles above Earth in late October.China has tested a space-based weapon, the Pentagon confirmed Wednesday, in another sign of the accelerating militarization of space.The orbital test follows an admission by the US military in September that it has deployed its own space weapons.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/space/2026/12/pentagon-official-confirms-report-of-chinese-space-weapon-demo/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="19">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Our 24 favorite Michael Caine performances</h2>
+    <p class="article-original-title">原題: <em>Our 24 favorite Michael Caine performances</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The beloved actor and two-time Oscar winner died at the age of 93.Beloved legendary actor Sir Michael Caine, a two-time Oscar winner, has died at 93 .No cause of death has been disclosed, but the actor had been in poor health in recent years.He is survived by his wife, Shakira Baksh; daughters Dominique and Natasha Haleema; and several grandchildren.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The beloved actor and two-time Oscar winner died at the age of 93.Beloved legendary actor Sir Michael Caine, a two-time Oscar winner, has died at 93 .No cause of death has been disclosed, but the actor had been in poor health in recent years.He is survived by his wife, Shakira Baksh; daughters Dominique and Natasha Haleema; and several grandchildren.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/features/2026/12/our-24-favorite-michael-caine-performances/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="20">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Independent testing shows Army detonation didn’t spread lead through Iowa</h2>
+    <p class="article-original-title">原題: <em>Independent testing shows Army detonation didn’t spread lead through Iowa</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The EPA said all of its data also shows no evidence of lead deposition.Independent environmental scientists in Iowa said on Wednesday that early data from their air monitoring and surface dust sampling suggest that the Army’s detonation last week of several tons of deteriorated lead azide did not launch a miles-long plume of neurotoxic lead , as modeling had suggested.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The EPA said all of its data also shows no evidence of lead deposition.Independent environmental scientists in Iowa said on Wednesday that early data from their air monitoring and surface dust sampling suggest that the Army’s detonation last week of several tons of deteriorated lead azide did not launch a miles-long plume of neurotoxic lead , as modeling had suggested.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/health/2026/12/iowa-scientists-back-up-epa-findings-of-little-to-no-lead-from-army-detonation/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="21">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">How renewables can work together for cheaper power</h2>
+    <p class="article-original-title">原題: <em>How renewables can work together for cheaper power</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Wind and solar are better together, according to a new analysis.A partnership can be a beautiful thing, especially when each member’s strengths complement the other’s.I’m thinking peanut butter and jelly, Thelma and Louise, and—of course—wind and solar power.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Wind and solar are better together, according to a new analysis.A partnership can be a beautiful thing, especially when each member’s strengths complement the other’s.I’m thinking peanut butter and jelly, Thelma and Louise, and—of course—wind and solar power.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/02/1150434/wind-and-solar-combo/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="22">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: Nvidia’s chip smuggling admission and the noise hurting animals</h2>
+    <p class="article-original-title">原題: <em>The Download: Nvidia’s chip smuggling admission and the noise hurting animals</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Jensen Huang has denied sharing secrets with a suspected spy.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.After repeatedly dismissing claims that Nvidia&#x27;s chips were being diverted to China, Jensen Huang yesterday acknowledged for the first time that smuggling had occurred.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Jensen Huang has denied sharing secrets with a suspected spy.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.After repeatedly dismissing claims that Nvidia&#x27;s chips were being diverted to China, Jensen Huang yesterday acknowledged for the first time that smuggling had occurred.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/02/1150424/the-download-nvidia-chip-smuggling-noise-pollution/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="23">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Roundtables: What’s Working, What’s Changing, What’s Next in 2027</h2>
+    <p class="article-original-title">原題: <em>Roundtables: What’s Working, What’s Changing, What’s Next in 2027</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Join a subscriber-only conversation dissecting what happened in 2026 and looking ahead to 2027.Available only for MIT Technology Review subscribers.As 2026 comes to a close, what were the biggest storylines that unfolded across AI and climate tech?And what’s coming in 2027?</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Join a subscriber-only conversation dissecting what happened in 2026 and looking ahead to 2027.Available only for MIT Technology Review subscribers.As 2026 comes to a close, what were the biggest storylines that unfolded across AI and climate tech?And what’s coming in 2027?</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/02/1150376/roundtables-whats-working-whats-changing-whats-next-in-2027/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="24">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Building the next cognitive network</h2>
+    <p class="article-original-title">原題: <em>Building the next cognitive network</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">As advanced, probabilistic workloads arrive alongside classical silicon, networks must be fundamentally reimagined to become an active part of a cognitive ecosystem and also support quantum and physics-based compute.For decades, classical binary computing has formed the foundation of modern digital technology.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">As advanced, probabilistic workloads arrive alongside classical silicon, networks must be fundamentally reimagined to become an active part of a cognitive ecosystem and also support quantum and physics-based compute.For decades, classical binary computing has formed the foundation of modern digital technology.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/01/1148615/building-the-next-cognitive-network/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="25">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: AI’s impacts on cryptography and medicine</h2>
+    <p class="article-original-title">原題: <em>The Download: AI’s impacts on cryptography and medicine</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: More AI-powered cyberattacks have hit the UK, Canada, and the US.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.The discovery concerns lattice cryptography, which hides secrets inside high-dimensional grids.It has attracted growing interest as a way to protect data against future quantum computers.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: More AI-powered cyberattacks have hit the UK, Canada, and the US.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.The discovery concerns lattice cryptography, which hides secrets inside high-dimensional grids.It has attracted growing interest as a way to protect data against future quantum computers.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/01/1150269/the-download-anthropic-cryptography-ai-medicine/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="26">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Character.AI reaches a deal to sell what&#x27;s left of its brand and business</h2>
+    <p class="article-original-title">原題: <em>Character.AI reaches a deal to sell what&#x27;s left of its brand and business</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The company pledges that it won&#x27;t sell data from children to a third-party data broker.The company emphasized that data collected from children is not a separate part of the sale, which appears to address the concerns of 42 state attorneys general trying to block the auction .Lawmakers were worried that sensitive data could fall into the hands of a third-party buyer, despite Character.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The company pledges that it won&#x27;t sell data from children to a third-party data broker.The company emphasized that data collected from children is not a separate part of the sale, which appears to address the concerns of 42 state attorneys general trying to block the auction .Lawmakers were worried that sensitive data could fall into the hands of a third-party buyer, despite Character.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2334587/characterai-reaches-a-deal-to-sell-whats-left-of-its-brand-and-business/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="27">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">US lawmakers say NVIDIA lawyer &#x27;absolutely&#x27; contradicted Jensen Huang&#x27;s testimony</h2>
+    <p class="article-original-title">原題: <em>US lawmakers say NVIDIA lawyer &#x27;absolutely&#x27; contradicted Jensen Huang&#x27;s testimony</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">NVIDIA counsel Tim Teter revealed that Megaspeed’s Alice Huang sought a job with the company.NVIDIA&#x27;s general counsel Tim Teter &quot;absolutely&quot; contradicted CEO Jensen Huang in closed-door testimony to the House Foreign Affairs and China Committees, representative Brian Mast (R-FL) told reporters yesterday.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">NVIDIA counsel Tim Teter revealed that Megaspeed’s Alice Huang sought a job with the company.NVIDIA&#x27;s general counsel Tim Teter &quot;absolutely&quot; contradicted CEO Jensen Huang in closed-door testimony to the House Foreign Affairs and China Committees, representative Brian Mast (R-FL) told reporters yesterday.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2334570/us-lawmakers-say-nvidia-lawyer-absolutely-contradicted-jensen-huangs-testimony/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="28">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Jensen Huang testimony: Live updates from the NVIDIA CEO&#x27;s Senate hearing</h2>
+    <p class="article-original-title">原題: <em>Jensen Huang testimony: Live updates from the NVIDIA CEO&#x27;s Senate hearing</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Huang has already been speaking publicly at NVIDIA&#x27;s GTC event in Washington, DC this week.Jensen Huang may be back as NVIDIA&#x27;s CEO, but he hasn&#x27;t been spared from Congressional testimony about the circumstances that led to his brief ouster.On Thursday morning, Huang will face the Senate Banking Committee.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Huang has already been speaking publicly at NVIDIA&#x27;s GTC event in Washington, DC this week.Jensen Huang may be back as NVIDIA&#x27;s CEO, but he hasn&#x27;t been spared from Congressional testimony about the circumstances that led to his brief ouster.On Thursday morning, Huang will face the Senate Banking Committee.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2334274/nvidia-ceo-jensen-huang-senate-testimony-live-blog/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="29">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Nikon&#x27;s new flagship Z70 DX camera offers 41MP and 8K 60 fps RAW video</h2>
+    <p class="article-original-title">原題: <em>Nikon&#x27;s new flagship Z70 DX camera offers 41MP and 8K 60 fps RAW video</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The new model is aimed at wildlife and sports photographers, along with video pros.We may receive a commission on purchases made from links.Nikon has unveiled the Z70 , its new flagship APS-C (DX) mirrorless camera with a 41-megapixel sensor, fast burst shooting speeds and advanced video capabilities.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The new model is aimed at wildlife and sports photographers, along with video pros.We may receive a commission on purchases made from links.Nikon has unveiled the Z70 , its new flagship APS-C (DX) mirrorless camera with a 41-megapixel sensor, fast burst shooting speeds and advanced video capabilities.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2334546/nikons-new-flagship-z70-dx-camera-offers-41mp-and-8k-60-fps-raw-video/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="30">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Tech giants advise shift to new encryption methods over impending AI threat</h2>
+    <p class="article-original-title">原題: <em>Tech giants advise shift to new encryption methods over impending AI threat</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The recommendations follow ‘recent advancements’ in AI hacking methods.Tech companies and US security agencies are sounding a warning about vulnerabilities to current encryption standards in the face of &quot;recent advancements&quot; in AI tech.&quot;With the rapid evolution of SI [super intelligence]..</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The recommendations follow ‘recent advancements’ in AI hacking methods.Tech companies and US security agencies are sounding a warning about vulnerabilities to current encryption standards in the face of &quot;recent advancements&quot; in AI tech.&quot;With the rapid evolution of SI [super intelligence]..</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2334508/tech-giants-advise-shift-to-new-encryption-methods-over-impending-ai-threat/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+        </main>
+
+        <footer class="footer">
+            <p>本ページは公開記事をもとに自動生成しています。数値や仕様は必ず元記事で確認してください。</p>
+            <p>JSON データは同じフォルダ内の tech_news_digest.json で参照できます。</p>
+        </footer>
+    </div>
+
+    <script>
+
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const articleCards = document.querySelectorAll('.article-card');
+        const searchInput = document.getElementById('search-input');
+
+        let activeCategory = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            articleCards.forEach(card => {
+                const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+                const searchableText = card.innerText.toLowerCase();
+                const matchesQuery = !query || searchableText.includes(query);
+                card.style.display = matchesCategory && matchesQuery ? '' : 'none';
+            });
+        }
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+                activeCategory = button.dataset.category;
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    
+    </script>
+</body>
+</html>
