@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外テックニュース日本語まとめ</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a0f1d;
+            --panel: rgba(13, 20, 36, 0.92);
+            --line: rgba(132, 152, 187, 0.25);
+            --text: #eef3ff;
+            --muted: #adc1dd;
+            --accent: #7dd3fc;
+            --accent-strong: #38bdf8;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 26%),
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 20%),
+                linear-gradient(180deg, #07101f 0%, #0b1327 48%, #0a0f1d 100%);
+            color: var(--text);
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(18, 27, 48, 0.96), rgba(10, 17, 32, 0.96));
+            box-shadow: var(--shadow);
+        }
+
+        .hero-nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3.3rem);
+            line-height: 1.1;
+        }
+
+        .timestamp,
+        .description {
+            color: var(--muted);
+        }
+
+        .control-panel {
+            margin: 20px 0 28px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .control-header h2 {
+            margin: 0 0 6px;
+        }
+
+        .control-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        #search-input {
+            width: min(100%, 360px);
+            min-height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .category-btn {
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #06111f;
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .article-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .article-card {
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(12, 18, 34, 0.96), rgba(14, 22, 39, 0.9));
+            box-shadow: var(--shadow);
+        }
+
+        .card-topline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .category-chip,
+        .source-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .source-chip {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+        }
+
+        .article-title {
+            margin: 0 0 10px;
+            font-size: clamp(1.45rem, 2vw, 2rem);
+            line-height: 1.35;
+        }
+
+        .article-original-title {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        .security-alert {
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .article-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .article-section h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .article-paragraph {
+            margin: 0 0 14px;
+            color: #dce7f8;
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .company-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .company-link,
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(125, 211, 252, 0.3);
+        }
+
+        .company-link {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .article-actions {
+            margin-top: 22px;
+        }
+
+        .footer {
+            padding: 28px 8px 40px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 6px 0;
+        }
+
+        .action-link.primary {
+            color: #06111f;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #22d3ee);
+            border-color: transparent;
+        }
+
+        @media (max-width: 720px) {
+            .page-shell {
+                padding: 14px;
+            }
+
+            .hero,
+            .control-panel,
+            .article-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .control-header {
+                align-items: stretch;
+            }
+
+            #search-input {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-nav">
+                <a class="nav-link" href="../../index.html">HOME</a>
+                <a class="nav-link" href="../index.html">この日の記事一覧</a>
+            </div>
+            <div class="hero-copy">
+                <p class="eyebrow">Global Tech News Digest</p>
+                <h1>海外テックニュース 日本語まとめ</h1>
+                <p class="timestamp">2026年12月4日 01:53 JST に収集した記事を掲載しています。</p>
+                <p class="description">各カードには本文寄りの日本語訳を掲載し、記事中で触れた企業は別ページの解説リンクとして分離しています。</p>
+            </div>
+        </header>
+
+        <section class="control-panel">
+            <div class="control-header">
+                <div>
+                    <h2>記事を探す</h2>
+                    <p>カテゴリとキーワードで一覧を絞り込めます。</p>
+                </div>
+                <input type="text" id="search-input" placeholder="タイトル・本文・媒体名で検索">
+            </div>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">すべて (29)</button>
+<button class="category-btn" data-category="AI/ML" style="--accent:#10b981">🤖 AI/ML (26)</button>
+<button class="category-btn" data-category="Hardware" style="--accent:#06b6d4">⚙️ Hardware (2)</button>
+<button class="category-btn" data-category="Security" style="--accent:#f97316">🔒 Security (1)</button>
+            </div>
+        </section>
+
+        <main class="article-list" id="articles-container">
+            <article class="article-card" data-category="AI/ML" data-index="1">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">T. Rowe Price raises $880M for late-stage startups</h2>
+    <p class="article-original-title">原題: <em>T. Rowe Price raises $880M for late-stage startups</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">T.Rowe Price, the 89-year-old Baltimore company best known for mutual funds, has been writing checks to startups for years; now it has a fund dedicated to the more established ones.The firm said Thursday that it closed its Private Opportunities Fund with about $880 million from clients worldwide.Rowe says its the firm’s first dedicated vehicle for late-stage private investments.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">T.Rowe Price, the 89-year-old Baltimore company best known for mutual funds, has been writing checks to startups for years; now it has a fund dedicated to the more established ones.The firm said Thursday that it closed its Private Opportunities Fund with about $880 million from clients worldwide.Rowe says its the firm’s first dedicated vehicle for late-stage private investments.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/03/t-rowe-price-raises-880m-for-late-stage-startups/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="2">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Nvidia CEO Jensen Huang’s credibility takes a beating in the Senate</h2>
+    <p class="article-original-title">原題: <em>Nvidia CEO Jensen Huang’s credibility takes a beating in the Senate</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Senators questioning Nvidia CEO Jensen Huang pulled no punches on Thursday as they repeatedly accused the executive of compromising national security in pursuit of profits and leveraging his political connections to evade accountability.Huang appeared visibly rattled during three hours of scathing questioning.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Senators questioning Nvidia CEO Jensen Huang pulled no punches on Thursday as they repeatedly accused the executive of compromising national security in pursuit of profits and leveraging his political connections to evade accountability.Huang appeared visibly rattled during three hours of scathing questioning.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/03/nvidia-ceo-jensen-huangs-credibility-takes-a-beating-in-the-senate/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="3">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Jensen Huang lied to Congress and should be prosecuted, Warren says</h2>
+    <p class="article-original-title">原題: <em>Jensen Huang lied to Congress and should be prosecuted, Warren says</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Nvidia CEO Jensen Huang misled lawmakers in sworn testimony about chip smuggling into China, the ranking Democratic member of the Banking Committee said after Thursday’s hearing.“Jensen Huang, in my view, demonstrably lied to Congress,” Senator Elizabeth Warren told a reporter for MS NOW.“That is a felony.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Nvidia CEO Jensen Huang misled lawmakers in sworn testimony about chip smuggling into China, the ranking Democratic member of the Banking Committee said after Thursday’s hearing.“Jensen Huang, in my view, demonstrably lied to Congress,” Senator Elizabeth Warren told a reporter for MS NOW.“That is a felony.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/03/jensen-huang-lied-to-congress-and-should-be-prosecuted-warren-says/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="4">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Inference startup Baseten raises $3B at $30B valuation</h2>
+    <p class="article-original-title">原題: <em>Inference startup Baseten raises $3B at $30B valuation</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">AI inference startup Baseten has raised a $3 billion Series G across two tranches, one at a $26 billion valuation and another at a $30 billion valuation.The round was led by Sands Capital and Altimeter Capital.This new raise comes just six months after it nabbed $1.5 billion in two tranches at $11 billion and $13 billion valuations in June.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">AI inference startup Baseten has raised a $3 billion Series G across two tranches, one at a $26 billion valuation and another at a $30 billion valuation.The round was led by Sands Capital and Altimeter Capital.This new raise comes just six months after it nabbed $1.5 billion in two tranches at $11 billion and $13 billion valuations in June.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/03/inference-startup-baseten-raises-3b-at-30b-valuation/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="5">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Trump backs congressional investigation into Nvidia CEO Jensen Huang</h2>
+    <p class="article-original-title">原題: <em>Trump backs congressional investigation into Nvidia CEO Jensen Huang</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">President Trump, who has been quite protective of Nvidia CEO Jensen Huang throughout the company’s Megaspeed scandal , now says he supports a congressional probe into the company’s activities.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">President Trump, who has been quite protective of Nvidia CEO Jensen Huang throughout the company’s Megaspeed scandal , now says he supports a congressional probe into the company’s activities.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/03/trump-backs-congressional-investigation-into-nvidia-ceo-jensen-huang/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="6">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Tesla shareholders lavish praise on Elon Musk and his robots — and avoid SpaceX merger talks</h2>
+    <p class="article-original-title">原題: <em>Tesla shareholders lavish praise on Elon Musk and his robots — and avoid SpaceX merger talks</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Investors obeyed a gag order on the proposed $3. 7 trillion SpaceX merger, opting instead to ask Elon Musk softball questions about robotaxis and post-scarcity utopias.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Investors obeyed a gag order on the proposed $3. 7 trillion SpaceX merger, opting instead to ask Elon Musk softball questions about robotaxis and post-scarcity utopias.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/spacex.html" target="_blank" rel="noopener noreferrer" class="company-link">SpaceX の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/transportation/1049833/tesla-shareholder-meeting-spacex-merger-silence" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="7">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Silicon Valley, is this your king?</h2>
+    <p class="article-original-title">原題: <em>Silicon Valley, is this your king?</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Maybe his leather jacket was doing the thinking all along.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Maybe his leather jacket was doing the thinking all along.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/ai-artificial-intelligence/1050049/jensen-huang-disastrous-performance-congress" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="8">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Rumors of the encryption AI apocalypse keep coming</h2>
+    <p class="article-original-title">原題: <em>Rumors of the encryption AI apocalypse keep coming</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. There is newfound urgency to switching to post-quantum cryptography.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. There is newfound urgency to switching to post-quantum cryptography.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/ai-artificial-intelligence/1049852/encryption-ai-cracked-rumors" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="9">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">9 big moments from Jensen Huang’s hearing</h2>
+    <p class="article-original-title">原題: <em>9 big moments from Jensen Huang’s hearing</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Congress just spent hours grilling the Nvidia CEO about his affairs and concerns about AI chip smuggling. ﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Congress just spent hours grilling the Nvidia CEO about his affairs and concerns about AI chip smuggling. ﻿</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1049951/jensen-huang-congress-testimony-biggest-moments" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="10">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Congress to Jensen: Seriously?</h2>
+    <p class="article-original-title">原題: <em>Congress to Jensen: Seriously?</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Congress has an important question for Jensen Huang: are you naive, criminal, or both? ﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Congress has an important question for Jensen Huang: are you naive, criminal, or both? ﻿</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/policy/1049918/jensen-huang-nvidia-senate-banking-hearing" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="11">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Jensen Huang’s Story Keeps Changing</h2>
+    <p class="article-original-title">原題: <em>Jensen Huang’s Story Keeps Changing</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Nvidia CEO Jensen Huang appeared before the Senate Banking Committee today, where lawmakers each had six minutes to grill him on Nvidia’s compliance with export controls , its business dealings with the Singapore-based data center firm Megaspeed, and, most critically, what Huang knew and when he knew it .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Nvidia CEO Jensen Huang appeared before the Senate Banking Committee today, where lawmakers each had six minutes to grill him on Nvidia’s compliance with export controls , its business dealings with the Singapore-based data center firm Megaspeed, and, most critically, what Huang knew and when he knew it .</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/jensen-huangs-story-keeps-changing/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="12">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Jensen Huang’s ‘I Don’t Recall’ Testimony</h2>
+    <p class="article-original-title">原題: <em>Jensen Huang’s ‘I Don’t Recall’ Testimony</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">This week on Uncanny Valley , WIRED senior director of business Rebecca Greenfield joins Brian Barrett and Leah Feiger to discuss Jensen Huang’s congressional hearings, which mark the Nvidia CEO’s first time before lawmakers since he resigned and was reinstated.The team breaks down what caught their attention—and whether these proceedings will actually hold anyone accountable.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">This week on Uncanny Valley , WIRED senior director of business Rebecca Greenfield joins Brian Barrett and Leah Feiger to discuss Jensen Huang’s congressional hearings, which mark the Nvidia CEO’s first time before lawmakers since he resigned and was reinstated.The team breaks down what caught their attention—and whether these proceedings will actually hold anyone accountable.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/uncanny-valley-podcast-jensen-huangs-i-dont-recall-testimony/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Security" data-index="13">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f97316">🔒 Security</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    <p class="security-alert">🔒 セキュリティエンジニア向け重要記事 — キーワードベースの分類でセキュリティ関連と判定されました（Grok未設定のためフォールバック）</p>
+
+    <h2 class="article-title">‘All Hands On Deck’: How to Understand the NSA’s and Big Tech’s Encryption Warnings</h2>
+    <p class="article-original-title">原題: <em>‘All Hands On Deck’: How to Understand the NSA’s and Big Tech’s Encryption Warnings</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Read the warnings from the National Security Agency and tech firms in recent days about the vulnerability of certain encryption systems to AI-accelerated code-breaking, and it’s possible to come away with a sense of impending doom measuring anywhere from a mere Y2K to a panic-inducing Defcon 1.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Read the warnings from the National Security Agency and tech firms in recent days about the vulnerability of certain encryption systems to AI-accelerated code-breaking, and it’s possible to come away with a sense of impending doom measuring anywhere from a mere Y2K to a panic-inducing Defcon 1.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/all-hands-on-deck-how-to-understand-the-nsas-and-big-techs-encryption-warnings/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="14">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The World Just Had Its Hottest Month on Record. That’s Not Even the Bad News</h2>
+    <p class="article-original-title">原題: <em>The World Just Had Its Hottest Month on Record. That’s Not Even the Bad News</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The world has passed a shocking climate change milestone.Earth’s average temperature for November was 2 degrees Celsius above preindustrial levels for the first time on record, according to European climate agency data .A single month above 2 degrees Celsius, the limit set out in the 2015 Paris Agreement, doesn’t mean that the world has failed at stopping climate change .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The world has passed a shocking climate change milestone.Earth’s average temperature for November was 2 degrees Celsius above preindustrial levels for the first time on record, according to European climate agency data .A single month above 2 degrees Celsius, the limit set out in the 2015 Paris Agreement, doesn’t mean that the world has failed at stopping climate change .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/november-2026-hottest-month-on-record-yikes/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="15">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Motorola’s Signature 27 Is Daring and Decadent</h2>
+    <p class="article-original-title">原題: <em>Motorola’s Signature 27 Is Daring and Decadent</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The heavyweight smartphone competition in the US has been limited in recent years.While Google has the smartest software, hardware is a face-off between Apple and Samsung.But Motorola is muscling into the fray with the Signature 27.This surprisingly refined contender is a real statement of intent from a resurgent Motorola, buoyed by the success of its Razr folding phone.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The heavyweight smartphone competition in the US has been limited in recent years.While Google has the smartest software, hardware is a face-off between Apple and Samsung.But Motorola is muscling into the fray with the Signature 27.This surprisingly refined contender is a real statement of intent from a resurgent Motorola, buoyed by the success of its Razr folding phone.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a> <a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/review/motorola-signature-27/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="16">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The NSA&#x27;s six steps to prepare for post-quantum cryptography</h2>
+    <p class="article-original-title">原題: <em>The NSA&#x27;s six steps to prepare for post-quantum cryptography</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Preparing for quantum-safe encryption means securing today’s systems.The National Security Agency has urged National Security Systems operators to accelerate their move to post-quantum cryptography immediately.Ars’ Dan Goodin covered what’s behind the announcement, what remains unclear, and whether there’s cause for alarm.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Preparing for quantum-safe encryption means securing today’s systems.The National Security Agency has urged National Security Systems operators to accelerate their move to post-quantum cryptography immediately.Ars’ Dan Goodin covered what’s behind the announcement, what remains unclear, and whether there’s cause for alarm.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="17">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Man dies after eating cheesesteak, deepening mystery of tick-linked allergy</h2>
+    <p class="article-original-title">原題: <em>Man dies after eating cheesesteak, deepening mystery of tick-linked allergy</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Researcher still don’t know why tick bites sometimes spark deadly allergic reactions.One evening in central Missouri, a man in his mid-30s had a cheesesteak sandwich for dinner.The man was in good health generally and, with nothing amiss later that evening, he headed to bed.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Researcher still don’t know why tick bites sometimes spark deadly allergic reactions.One evening in central Missouri, a man in his mid-30s had a cheesesteak sandwich for dinner.The man was in good health generally and, with nothing amiss later that evening, he headed to bed.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="18">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Amazon tightens safety rules after AI toys teach kids about knives and sex</h2>
+    <p class="article-original-title">原題: <em>Amazon tightens safety rules after AI toys teach kids about knives and sex</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Chatbot-powered toys need “pre-approval,” content filtering before being sold.Amazon has begun requiring that AI-enabled children’s toys go through an “enhanced safety listing compliance” pre-approval process before they can be sold on the platform.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Chatbot-powered toys need “pre-approval,” content filtering before being sold.Amazon has begun requiring that AI-enabled children’s toys go through an “enhanced safety listing compliance” pre-approval process before they can be sold on the platform.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/amazon.html" target="_blank" rel="noopener noreferrer" class="company-link">Amazon の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="19">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Two intact royal tombs discovered in Guatemalan jungle</h2>
+    <p class="article-original-title">原題: <em>Two intact royal tombs discovered in Guatemalan jungle</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The find could help resolve a longstanding debate about a crucial period in Maya history.Archaeologists have discovered two 1,650-year-old royal tombs in the Guatemalan jungle that could help resolve a long-standing debate about a crucial period in Maya history, according to a new article in National Geographic.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The find could help resolve a longstanding debate about a crucial period in Maya history.Archaeologists have discovered two 1,650-year-old royal tombs in the Guatemalan jungle that could help resolve a long-standing debate about a crucial period in Maya history, according to a new article in National Geographic.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="20">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Apollo 11 memorabilia hiding in Rocky for 50 years</h2>
+    <p class="article-original-title">原題: <em>The Apollo 11 memorabilia hiding in Rocky for 50 years</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">What is red, white, and blue, a nod to the first Moon landing, and appears in the original Rocky movie released 50 years ago?If you answered “Apollo Creed in his boxing trunks,” that is a good guess!It is also incorrect, but it would likely be the most popular answer if this were a poll.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">What is red, white, and blue, a nod to the first Moon landing, and appears in the original Rocky movie released 50 years ago?If you answered “Apollo Creed in his boxing trunks,” that is a good guess!It is also incorrect, but it would likely be the most popular answer if this were a poll.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="21">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Rethinking governance for AI at scale</h2>
+    <p class="article-original-title">原題: <em>Rethinking governance for AI at scale</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The financial services industry offers a window into how to embed responsible AI practices deeply enough to keep pace with growing scale and complexity.The golden rule of good design is: The most sophisticated solutions are almost invisible.A well-designed transit system gets riders where they need to go without asking them to decipher cryptic signage.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The financial services industry offers a window into how to embed responsible AI practices deeply enough to keep pace with growing scale and complexity.The golden rule of good design is: The most sophisticated solutions are almost invisible.A well-designed transit system gets riders where they need to go without asking them to decipher cryptic signage.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/03/1148873/rethinking-governance-for-ai-at-scale/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="22">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Building for two complementary modes of AI work</h2>
+    <p class="article-original-title">原題: <em>Building for two complementary modes of AI work</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">How AI teammates and AI operators enable both AI and human employees to do their best work.To decide how much authority to grant an AI system, first ask whether having a human in the loop would actually improve the outcome.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">How AI teammates and AI operators enable both AI and human employees to do their best work.To decide how much authority to grant an AI system, first ask whether having a human in the loop would actually improve the outcome.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/03/1148908/building-for-two-complementary-modes-of-ai-work/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="23">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: A renewables power couple and encryption alarm bells</h2>
+    <p class="article-original-title">原題: <em>The Download: A renewables power couple and encryption alarm bells</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Big Tech and the NSA are urging an immediate encryption upgrade.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.A partnership can be a beautiful thing, especially when each member’s strengths complement the other’s.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Big Tech and the NSA are urging an immediate encryption upgrade.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.A partnership can be a beautiful thing, especially when each member’s strengths complement the other’s.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/03/1150629/the-download-wind-solar-renewables-ai-encryption-fears/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="24">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">How renewables can work together for cheaper power</h2>
+    <p class="article-original-title">原題: <em>How renewables can work together for cheaper power</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Wind and solar are better together, according to a new analysis.A partnership can be a beautiful thing, especially when each member’s strengths complement the other’s.I’m thinking peanut butter and jelly, Thelma and Louise, and—of course—wind and solar power.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Wind and solar are better together, according to a new analysis.A partnership can be a beautiful thing, especially when each member’s strengths complement the other’s.I’m thinking peanut butter and jelly, Thelma and Louise, and—of course—wind and solar power.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/02/1150434/wind-and-solar-combo/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="25">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: Nvidia’s chip smuggling admission and the noise hurting animals</h2>
+    <p class="article-original-title">原題: <em>The Download: Nvidia’s chip smuggling admission and the noise hurting animals</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Jensen Huang has denied sharing secrets with a suspected spy.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.After repeatedly dismissing claims that Nvidia&#x27;s chips were being diverted to China, Jensen Huang yesterday acknowledged for the first time that smuggling had occurred.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Jensen Huang has denied sharing secrets with a suspected spy.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.After repeatedly dismissing claims that Nvidia&#x27;s chips were being diverted to China, Jensen Huang yesterday acknowledged for the first time that smuggling had occurred.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/02/1150424/the-download-nvidia-chip-smuggling-noise-pollution/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="26">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Sony will now let you pre-order a refurbished PlayStation 5</h2>
+    <p class="article-original-title">原題: <em>Sony will now let you pre-order a refurbished PlayStation 5</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Any version of the six-year-old console is all but impossible to find in stores right now.Pre-orders aren&#x27;t out of the ordinary when heavily hyped gaming hardware is about to hit the market.We saw it last year with the launch of the Nintendo Switch 2 , then again this year with a convoluted waitlist process for Valve&#x27;s pricey Steam Machine .What&#x27;s less common is a pre-order system for used gear.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Any version of the six-year-old console is all but impossible to find in stores right now.Pre-orders aren&#x27;t out of the ordinary when heavily hyped gaming hardware is about to hit the market.We saw it last year with the launch of the Nintendo Switch 2 , then again this year with a convoluted waitlist process for Valve&#x27;s pricey Steam Machine .What&#x27;s less common is a pre-order system for used gear.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2335689/sony-will-now-let-you-pre-order-a-refurbished-playstation-5/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Hardware" data-index="27">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#06b6d4">⚙️ Hardware</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Dune 3 is getting an IMAX projector-shaped popcorn bucket</h2>
+    <p class="article-original-title">原題: <em>Dune 3 is getting an IMAX projector-shaped popcorn bucket</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">If only the real ones were this easy to make.For anyone less than amused by AMC&#x27;s Double Sandworm popcorn bucket, consider the Dune: Part Three x IMAX Film Projector Popcorn Bucket , the IMAX Corporation&#x27;s newly announced merch for the final film in Denis Villeneuve&#x27;s Dune trilogy.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">If only the real ones were this easy to make.For anyone less than amused by AMC&#x27;s Double Sandworm popcorn bucket, consider the Dune: Part Three x IMAX Film Projector Popcorn Bucket , the IMAX Corporation&#x27;s newly announced merch for the final film in Denis Villeneuve&#x27;s Dune trilogy.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2335582/dune-3-is-getting-an-imax-projector-shaped-popcorn-bucket/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="28">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">6 key takeaways from Jensen Huang&#x27;s Senate Banking Committee testimony</h2>
+    <p class="article-original-title">原題: <em>6 key takeaways from Jensen Huang&#x27;s Senate Banking Committee testimony</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">On Thursday morning, embattled NVIDIA CEO Jensen Huang appeared before the Senate Committee on Banking, Housing and Urban affairs to answer questions about whether he knew and allowed restricted AI chips to bypass US export restrictions and enter China.Over the course of more than three hours, Huang was grilled by lawmakers from both sides.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">On Thursday morning, embattled NVIDIA CEO Jensen Huang appeared before the Senate Committee on Banking, Housing and Urban affairs to answer questions about whether he knew and allowed restricted AI chips to bypass US export restrictions and enter China.Over the course of more than three hours, Huang was grilled by lawmakers from both sides.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2335404/6-key-takeaways-from-jensen-huangs-senate-banking-committee-testimony/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Hardware" data-index="29">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#06b6d4">⚙️ Hardware</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Meta won&#x27;t rule out a phone-like device for Muse AI</h2>
+    <p class="article-original-title">原題: <em>Meta won&#x27;t rule out a phone-like device for Muse AI</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The company increasingly sees Muse as the center of a constellation of devices.Meta won&#x27;t rule out making a phone-like device.When asked in a Bloomberg podcast interview whether the company might build a bigger rectangular device with a screen, CTO Andrew Bosworth said, &quot;I&#x27;d consider it.&quot; Arguably, this was nothing more than a throwaway answer to a hypothetical question.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The company increasingly sees Muse as the center of a constellation of devices.Meta won&#x27;t rule out making a phone-like device.When asked in a Bloomberg podcast interview whether the company might build a bigger rectangular device with a screen, CTO Andrew Bosworth said, &quot;I&#x27;d consider it.&quot; Arguably, this was nothing more than a throwaway answer to a hypothetical question.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2335192/meta-wont-rule-out-a-phone-like-device-for-muse-ai/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+        </main>
+
+        <footer class="footer">
+            <p>本ページは公開記事をもとに自動生成しています。数値や仕様は必ず元記事で確認してください。</p>
+            <p>JSON データは同じフォルダ内の tech_news_digest.json で参照できます。</p>
+        </footer>
+    </div>
+
+    <script>
+
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const articleCards = document.querySelectorAll('.article-card');
+        const searchInput = document.getElementById('search-input');
+
+        let activeCategory = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            articleCards.forEach(card => {
+                const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+                const searchableText = card.innerText.toLowerCase();
+                const matchesQuery = !query || searchableText.includes(query);
+                card.style.display = matchesCategory && matchesQuery ? '' : 'none';
+            });
+        }
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+                activeCategory = button.dataset.category;
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    
+    </script>
+</body>
+</html>
