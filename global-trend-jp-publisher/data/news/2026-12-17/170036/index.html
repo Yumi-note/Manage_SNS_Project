@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外テックニュース日本語まとめ</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a0f1d;
+            --panel: rgba(13, 20, 36, 0.92);
+            --line: rgba(132, 152, 187, 0.25);
+            --text: #eef3ff;
+            --muted: #adc1dd;
+            --accent: #7dd3fc;
+            --accent-strong: #38bdf8;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 26%),
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 20%),
+                linear-gradient(180deg, #07101f 0%, #0b1327 48%, #0a0f1d 100%);
+            color: var(--text);
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(18, 27, 48, 0.96), rgba(10, 17, 32, 0.96));
+            box-shadow: var(--shadow);
+        }
+
+        .hero-nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3.3rem);
+            line-height: 1.1;
+        }
+
+        .timestamp,
+        .description {
+            color: var(--muted);
+        }
+
+        .control-panel {
+            margin: 20px 0 28px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .control-header h2 {
+            margin: 0 0 6px;
+        }
+
+        .control-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        #search-input {
+            width: min(100%, 360px);
+            min-height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .category-btn {
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #06111f;
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .article-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .article-card {
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(12, 18, 34, 0.96), rgba(14, 22, 39, 0.9));
+            box-shadow: var(--shadow);
+        }
+
+        .card-topline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .category-chip,
+        .source-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .source-chip {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+        }
+
+        .article-title {
+            margin: 0 0 10px;
+            font-size: clamp(1.45rem, 2vw, 2rem);
+            line-height: 1.35;
+        }
+
+        .article-original-title {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        .security-alert {
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .article-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .article-section h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .article-paragraph {
+            margin: 0 0 14px;
+            color: #dce7f8;
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .company-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .company-link,
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(125, 211, 252, 0.3);
+        }
+
+        .company-link {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .article-actions {
+            margin-top: 22px;
+        }
+
+        .footer {
+            padding: 28px 8px 40px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 6px 0;
+        }
+
+        .action-link.primary {
+            color: #06111f;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #22d3ee);
+            border-color: transparent;
+        }
+
+        @media (max-width: 720px) {
+            .page-shell {
+                padding: 14px;
+            }
+
+            .hero,
+            .control-panel,
+            .article-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .control-header {
+                align-items: stretch;
+            }
+
+            #search-input {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-nav">
+                <a class="nav-link" href="../../index.html">HOME</a>
+                <a class="nav-link" href="../index.html">この日の記事一覧</a>
+            </div>
+            <div class="hero-copy">
+                <p class="eyebrow">Global Tech News Digest</p>
+                <h1>海外テックニュース 日本語まとめ</h1>
+                <p class="timestamp">2026年12月17日 17:00 JST に収集した記事を掲載しています。</p>
+                <p class="description">各カードには本文寄りの日本語訳を掲載し、記事中で触れた企業は別ページの解説リンクとして分離しています。</p>
+            </div>
+        </header>
+
+        <section class="control-panel">
+            <div class="control-header">
+                <div>
+                    <h2>記事を探す</h2>
+                    <p>カテゴリとキーワードで一覧を絞り込めます。</p>
+                </div>
+                <input type="text" id="search-input" placeholder="タイトル・本文・媒体名で検索">
+            </div>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">すべて (30)</button>
+<button class="category-btn" data-category="AI/ML" style="--accent:#10b981">🤖 AI/ML (25)</button>
+<button class="category-btn" data-category="Media" style="--accent:#f59e0b">🎬 Media (3)</button>
+<button class="category-btn" data-category="Startups" style="--accent:#8b5cf6">🚀 Startups (2)</button>
+            </div>
+        </section>
+
+        <main class="article-list" id="articles-container">
+            <article class="article-card" data-category="AI/ML" data-index="1">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Readwise Books launches its all-in-one alternative to Kindle and Goodreads</h2>
+    <p class="article-original-title">原題: <em>Readwise Books launches its all-in-one alternative to Kindle and Goodreads</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A startup that aims to challenge Amazon’s chokehold on the e-books market has launched its new app, Readwise Books .Designed to be a better book-tracker and e-reader in one, the company has described Readwise Books as a “cross between Kindle and the Goodreads app,” offering a place to read books and more detailed reading stats, like words read, pace, depth, immersion, and sessions.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A startup that aims to challenge Amazon’s chokehold on the e-books market has launched its new app, Readwise Books .Designed to be a better book-tracker and e-reader in one, the company has described Readwise Books as a “cross between Kindle and the Goodreads app,” offering a place to read books and more detailed reading stats, like words read, pace, depth, immersion, and sessions.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/amazon.html" target="_blank" rel="noopener noreferrer" class="company-link">Amazon の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/17/readwise-books-launches-its-all-in-one-alternative-to-kindle-and-goodreads/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="2">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Exclusive: Marathon Fusion wants to build a gold-spewing power plant, but first it plans to treat cancer</h2>
+    <p class="article-original-title">原題: <em>Exclusive: Marathon Fusion wants to build a gold-spewing power plant, but first it plans to treat cancer</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Marathon Fusion made a splash in October when it proposed using fusion power plants to transmute mercury into gold, a modern-day version of the alchemy that captivated medieval scholars.But first, it wants to tackle modern medicine.It’s a pivot from the startup’s initial mission , which was to build key parts of the fusion supply chain, beginning with tritium fuel.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Marathon Fusion made a splash in October when it proposed using fusion power plants to transmute mercury into gold, a modern-day version of the alchemy that captivated medieval scholars.But first, it wants to tackle modern medicine.It’s a pivot from the startup’s initial mission , which was to build key parts of the fusion supply chain, beginning with tritium fuel.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/techcrunch.html" target="_blank" rel="noopener noreferrer" class="company-link">TechCrunch の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/17/marathon-fusion-wants-to-build-a-gold-spewing-power-plant-but-first-it-plans-to-treat-cancer/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="3">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Frontier labs aren&#x27;t opening up AI chatbots for user safety testing</h2>
+    <p class="article-original-title">原題: <em>Frontier labs aren&#x27;t opening up AI chatbots for user safety testing</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Evaluators trying to test AI chatbots for mental health impacts aren’t getting the access they need.A new report from Transluce, a non-profit research lab, examined what external evaluators need to determine if chatbots exacerbate mental health crises and addiction, or displace human-to-human interaction.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Evaluators trying to test AI chatbots for mental health impacts aren’t getting the access they need.A new report from Transluce, a non-profit research lab, examined what external evaluators need to determine if chatbots exacerbate mental health crises and addiction, or displace human-to-human interaction.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/techcrunch.html" target="_blank" rel="noopener noreferrer" class="company-link">TechCrunch の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/17/frontier-labs-arent-opening-up-ai-chatbots-for-user-safety-testing/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="4">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">TikTok fined $2B by EU over harmful impact of its &#x27;addictive design&#x27;</h2>
+    <p class="article-original-title">原題: <em>TikTok fined $2B by EU over harmful impact of its &#x27;addictive design&#x27;</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">TikTok has been hit with a $2 billion (€1.91 billion) fine by the European Commission over the platform’s addictive design.In addition to the fine, regulators are demanding changes to features such as infinite scrolling and autoplay, which lead to “excessive and compulsive use of its service,” the Commission said in its announcement on Thursday.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">TikTok has been hit with a $2 billion (€1.91 billion) fine by the European Commission over the platform’s addictive design.In addition to the fine, regulators are demanding changes to features such as infinite scrolling and autoplay, which lead to “excessive and compulsive use of its service,” the Commission said in its announcement on Thursday.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/17/tiktok-fined-2b-by-eu-over-harmful-impact-of-its-addictive-design/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="5">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Exclusive: Crux raises $100M Series C to help finance energy for the AI buildout</h2>
+    <p class="article-original-title">原題: <em>Exclusive: Crux raises $100M Series C to help finance energy for the AI buildout</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">With demand for electricity rising for the first time in a generation, it’s a good time to be in the energy business.“We have to build an extraordinary amount — trillions of dollars of infrastructure in order to meet rising power demand,” Alfred Johnson, co-founder and CEO of Crux , told TechCrunch.Johnson has something of a window into the scale of that demand.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">With demand for electricity rising for the first time in a generation, it’s a good time to be in the energy business.“We have to build an extraordinary amount — trillions of dollars of infrastructure in order to meet rising power demand,” Alfred Johnson, co-founder and CEO of Crux , told TechCrunch.Johnson has something of a window into the scale of that demand.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/techcrunch.html" target="_blank" rel="noopener noreferrer" class="company-link">TechCrunch の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/17/crux-raises-100m-series-c-to-help-finance-energy-for-the-ai-buildout/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="6">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Fitbit Air and Fitbit Edge are both on sale for the first time</h2>
+    <p class="article-original-title">原題: <em>The Fitbit Air and Fitbit Edge are both on sale for the first time</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Google’s latest fitness trackers are only slightly discounted right now, but they weren’t all that pricey to begin with.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Google’s latest fitness trackers are only slightly discounted right now, but they weren’t all that pricey to begin with.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/gadgets/1057694/google-fitbit-air-edge-fitness-tracker-holiday-sale-2026-deals" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="7">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Halide camera app is now faster at capturing photos</h2>
+    <p class="article-original-title">原題: <em>The Halide camera app is now faster at capturing photos</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Halide Mark III has been updated with new photo editing tools and a second film-inspired black and white look.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Halide Mark III has been updated with new photo editing tools and a second film-inspired black and white look.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1058134/slug-halide-mark-iii-update-faster-process-zero-capture-prora" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Media" data-index="8">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f59e0b">🎬 Media</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Spotify will let you stream your own uploaded music and podcast files anywhere</h2>
+    <p class="article-original-title">原題: <em>Spotify will let you stream your own uploaded music and podcast files anywhere</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. You can let up to ten other people stream your Spotify uploads and add them to public playlists. ﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. You can let up to ten other people stream your Spotify uploads and add them to public playlists. ﻿</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/entertainment/1058193/spotify-local-files-streaming-sharing" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="9">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Signal’s Meredith Whittaker warns AI could end private messaging within two years</h2>
+    <p class="article-original-title">原題: <em>Signal’s Meredith Whittaker warns AI could end private messaging within two years</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Signal’s president on the danger of agents, the race to post-quantum encryption, and why people are finally fed up with Big Tech.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Signal’s president on the danger of agents, the race to post-quantum encryption, and why people are finally fed up with Big Tech.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/podcast/1057751/signal-meredith-whittaker-privacy-ai-cybersecurity-post-quantum-encryption" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="10">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">GTA VI had the biggest game launch in US history</h2>
+    <p class="article-original-title">原題: <em>GTA VI had the biggest game launch in US history</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. According to analyst firm Circana, GTA and Zelda combined for a very big November.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. According to analyst firm Circana, GTA and Zelda combined for a very big November.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/entertainment/1058062/gta-6-launch-sales-numbers-us" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="11">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">TikTok Hit With Record $2 Billion Fine for Addictive Design</h2>
+    <p class="article-original-title">原題: <em>TikTok Hit With Record $2 Billion Fine for Addictive Design</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">TikTok has been fined a record €1.91 billion ($2 billion) in the European Union for failing to protect users, especially children and vulnerable adults, from the harmful impact of its addictive design.The European Commission said on Thursday that TikTok had breached its Digital Services Act obligation to assess the “serious” risks its services pose to user well-being.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">TikTok has been fined a record €1.91 billion ($2 billion) in the European Union for failing to protect users, especially children and vulnerable adults, from the harmful impact of its addictive design.The European Commission said on Thursday that TikTok had breached its Digital Services Act obligation to assess the “serious” risks its services pose to user well-being.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/tiktok-hit-with-record-eu-fine-for-addictive-design/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="12">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">A Zero-Click Spyware Attack Could Use Friend Requests to Hack Your WeChat</h2>
+    <p class="article-original-title">原題: <em>A Zero-Click Spyware Attack Could Use Friend Requests to Hack Your WeChat</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Hundreds of millions of users of the ubiquitous Chinese communication app WeChat and its counterpart in mainland China, Weixin, were vulnerable to targeting by weaponized friend requests that hackers could deploy to remotely access the Android apps, according to new findings today by researchers from The Citizen Lab at University of Toronto.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Hundreds of millions of users of the ubiquitous Chinese communication app WeChat and its counterpart in mainland China, Weixin, were vulnerable to targeting by weaponized friend requests that hackers could deploy to remotely access the Android apps, according to new findings today by researchers from The Citizen Lab at University of Toronto.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/a-malicious-friend-request-could-hack-wechat-accounts-with-zero-clicks/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="13">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Meet the Nigerian Creators Posting Fake Celebrity AI Gossip for Rage Clicks</h2>
+    <p class="article-original-title">原題: <em>Meet the Nigerian Creators Posting Fake Celebrity AI Gossip for Rage Clicks</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A few months ago, Jimmy, 23, was about to start his fifth year in nursing school when he logged on to X and joined a random Space , the platform’s live chat feature.Amid the cacophony of voices, someone started talking about a new way to make money: by posting fake celebrity gossip stories on X.Jimmy was intrigued.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A few months ago, Jimmy, 23, was about to start his fifth year in nursing school when he logged on to X and joined a random Space , the platform’s live chat feature.Amid the cacophony of voices, someone started talking about a new way to make money: by posting fake celebrity gossip stories on X.Jimmy was intrigued.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/meet-the-nigerian-creators-posting-fake-celebrity-ai-gossip-for-rage-clicks/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="14">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">A New ‘Pristine Galaxy’ Is Challenging Astronomers’ Ideas About How Stars Form</h2>
+    <p class="article-original-title">原題: <em>A New ‘Pristine Galaxy’ Is Challenging Astronomers’ Ideas About How Stars Form</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">An unlikely discovery of a new “pristine galaxy” is rewriting some long-held assumptions about star formation .Most stars formed in the first 3.5 billion years after the Big Bang .Regions of deep space —where light from much earlier in the universe is only just reaching Earth—contain key information about how star formation transformed diffuse matter into galaxies.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">An unlikely discovery of a new “pristine galaxy” is rewriting some long-held assumptions about star formation .Most stars formed in the first 3.5 billion years after the Big Bang .Regions of deep space —where light from much earlier in the universe is only just reaching Earth—contain key information about how star formation transformed diffuse matter into galaxies.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/pristine-galaxy-challenging-astronomers-ideas-about-how-stars-form/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="15">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Dell XPS 13 Competes With the MacBook Air Better Than You Might Think</h2>
+    <p class="article-original-title">原題: <em>The Dell XPS 13 Competes With the MacBook Air Better Than You Might Think</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">When the revamped Dell XPS 13 came out, it was seen primarily as a competitor to the MacBook Neo .Both laptops look and feel premium, yet they’re positioned at a low starting price of $700 to reach a different tier of laptop buyers.After comparing the two side by side, I was surprised by how many advantages the XPS 13 had over the Neo.For example, the XPS 13 could be configured up.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">When the revamped Dell XPS 13 came out, it was seen primarily as a competitor to the MacBook Neo .Both laptops look and feel premium, yet they’re positioned at a low starting price of $700 to reach a different tier of laptop buyers.After comparing the two side by side, I was surprised by how many advantages the XPS 13 had over the Neo.For example, the XPS 13 could be configured up.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/dell-xps-13-vs-macbook-air/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="16">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">California cops arrest cargo thieves accused of stealing Nvidia chips worth $200M</h2>
+    <p class="article-original-title">原題: <em>California cops arrest cargo thieves accused of stealing Nvidia chips worth $200M</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Nvidia got the chips back, but the US smuggling probe comes amid intense scrutiny.At a time when highway thieves are increasingly targeting trucks carrying expensive data center equipment, California cops announced that they’ve recovered one of the largest thefts yet: a haul of Nvidia chips valued around $200 million.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Nvidia got the chips back, but the US smuggling probe comes amid intense scrutiny.At a time when highway thieves are increasingly targeting trucks carrying expensive data center equipment, California cops announced that they’ve recovered one of the largest thefts yet: a haul of Nvidia chips valued around $200 million.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/tech-policy/2026/12/california-cops-arrest-cargo-thieves-accused-of-stealing-nvidia-chips-worth-200m/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="17">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Hands-on with Microsoft’s faster, lighter, Rust-based Xbox PC app</h2>
+    <p class="article-original-title">原題: <em>Hands-on with Microsoft’s faster, lighter, Rust-based Xbox PC app</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Microsoft’s Rust-based Xbox app cuts startup times by nearly 80 percent in our tests.A new Rust version of Microsoft’s Xbox PC application is available for eligible Xbox Insider members.The Rust rewrite comes after Microsoft’s November pledge for a “faster, simpler Xbox experience.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Microsoft’s Rust-based Xbox app cuts startup times by nearly 80 percent in our tests.A new Rust version of Microsoft’s Xbox PC application is available for eligible Xbox Insider members.The Rust rewrite comes after Microsoft’s November pledge for a “faster, simpler Xbox experience.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/microsoft.html" target="_blank" rel="noopener noreferrer" class="company-link">Microsoft の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/gadgets/2026/12/hands-on-with-microsofts-faster-lighter-rust-based-xbox-pc-app/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="18">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Science Corp. is making a &quot;living&quot; brain implant</h2>
+    <p class="article-original-title">原題: <em>Science Corp. is making a &quot;living&quot; brain implant</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Company is working on device to treat Parkinson’s with living brain cells, electronic components.For people with Parkinson’s disease , everyday movements like getting out of a chair or getting dressed can be difficult.Existing treatments help mask the disease’s motor symptoms, but they all have limitations.Brain-computer interface company Science Corp.wants to improve on current options.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Company is working on device to treat Parkinson’s with living brain cells, electronic components.For people with Parkinson’s disease , everyday movements like getting out of a chair or getting dressed can be difficult.Existing treatments help mask the disease’s motor symptoms, but they all have limitations.Brain-computer interface company Science Corp.wants to improve on current options.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/science/2026/12/science-corp-is-making-a-living-brain-implant/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="19">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">ESA member states approve 1% of funding required for human spaceflight program</h2>
+    <p class="article-original-title">原題: <em>ESA member states approve 1% of funding required for human spaceflight program</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The real decision on whether Europe will pursue its own human spaceflight program will come in 2028.Government leaders from the European Space Agency’s 23 member states convened Tuesday in Rome and took a tentative step toward establishing the continent’s first independent human spaceflight program, aiming for a crew flight to low-Earth orbit within 10 years.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The real decision on whether Europe will pursue its own human spaceflight program will come in 2028.Government leaders from the European Space Agency’s 23 member states convened Tuesday in Rome and took a tentative step toward establishing the continent’s first independent human spaceflight program, aiming for a crew flight to low-Earth orbit within 10 years.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/space/2026/12/esa-member-states-approve-1-of-funding-required-for-human-spaceflight-program/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="20">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Open models had a moment this year: Here&#x27;s what you need to know about them.</h2>
+    <p class="article-original-title">原題: <em>Open models had a moment this year: Here&#x27;s what you need to know about them.</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Experts explain why open models don’t work quite like open source software.There’s no question that open source AI had a moment in 2026.As we enter another year that may bring further development and deployment of open models, it’s worth taking stock of what open source AI is and isn’t—and what it can and can’t offer.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Experts explain why open models don’t work quite like open source software.There’s no question that open source AI had a moment in 2026.As we enter another year that may bring further development and deployment of open models, it’s worth taking stock of what open source AI is and isn’t—and what it can and can’t offer.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/ai/2026/12/open-models-had-a-moment-this-year-heres-what-you-need-to-know-about-them/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="21">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: AI’s year in 10 charts and China’s grip on rare earths</h2>
+    <p class="article-original-title">原題: <em>The Download: AI’s year in 10 charts and China’s grip on rare earths</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Google will let schools ditch AI search in a $1 billion settlement.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.It’s been a crazy year for AI.The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: Google will let schools ditch AI search in a $1 billion settlement.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.It’s been a crazy year for AI.The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/17/1153824/the-download-ai-2026-charts-china-rare-earths/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="22">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Why is the world so worried about China’s control of rare earths?</h2>
+    <p class="article-original-title">原題: <em>Why is the world so worried about China’s control of rare earths?</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Materials used in chips and motors are at the center of global politics.Leaders from the world’s largest economies met this week at the G20 summit, where they discussed huge topics like the war in Ukraine and how to govern artificial intelligence.Also on the agenda?Dysprosium.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Materials used in chips and motors are at the center of global politics.Leaders from the world’s largest economies met this week at the G20 summit, where they discussed huge topics like the war in Ukraine and how to govern artificial intelligence.Also on the agenda?Dysprosium.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/17/1153529/rare-earth-metals-china/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="23">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">These 10 charts show what changed in AI in 2026</h2>
+    <p class="article-original-title">原題: <em>These 10 charts show what changed in AI in 2026</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">AI is being used to solve the hardest math problems and even to improve itself—but it’s also turbocharging cyberattacks.The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">AI is being used to solve the hardest math problems and even to improve itself—but it’s also turbocharging cyberattacks.The technology is being used to launch massive cyberattacks around the world, solve some of the hardest problems in mathematics, and even improve itself .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/17/1153367/charts-ai-2026/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="24">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: The internet’s bot takeover and introducing AI @ Work</h2>
+    <p class="article-original-title">原題: <em>The Download: The internet’s bot takeover and introducing AI @ Work</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: The US, China, and Europe have clashed over AI at the G20 summit.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.Find out which viral trends went global, and the one thing that got people to stop browsing for a few minutes this year .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: The US, China, and Europe have clashed over AI at the G20 summit.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.Find out which viral trends went global, and the one thing that got people to stop browsing for a few minutes this year .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1148243/the-download-internet-bot-takeover-ai-at-work/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="25">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Bots have taken over the internet. The data confirms it</h2>
+    <p class="article-original-title">原題: <em>Bots have taken over the internet. The data confirms it</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The largest identifiable subset of those bots actually came from Google, which still operates a search engine somewhere underneath all those AI features, and uses search crawlers to index websites as it has done for decades.But its share of traffic (among web crawlers that identify themselves) fell from 37% in January to 26% in November, as bot traffic from OpenAI and Apple shot up.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The largest identifiable subset of those bots actually came from Google, which still operates a search engine somewhere underneath all those AI features, and uses search crawlers to index websites as it has done for decades.But its share of traffic (among web crawlers that identify themselves) fell from 37% in January to 26% in November, as bot traffic from OpenAI and Apple shot up.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a> <a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a> <a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1153039/bots-have-taken-over-the-internet-the-data-confirms-it/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="26">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Police found $200 million worth of NVIDIA chips in stolen tractor-trailers</h2>
+    <p class="article-original-title">原題: <em>Police found $200 million worth of NVIDIA chips in stolen tractor-trailers</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">These things are showing up just about everywhere.California police found and recovered more than $200 million worth of NVIDIA chips from a pair of tractor-trailers, according to a report by CNBC .This is not a good look, given CEO Jensen Huang&#x27;s controversies and the fact that the company&#x27;s chips were also recently found in a data center in China .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">These things are showing up just about everywhere.California police found and recovered more than $200 million worth of NVIDIA chips from a pair of tractor-trailers, according to a report by CNBC .This is not a good look, given CEO Jensen Huang&#x27;s controversies and the fact that the company&#x27;s chips were also recently found in a data center in China .</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2349346/police-found-200-million-worth-of-nvidia-chips-in-stolen-tractor-trailers/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Media" data-index="27">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f59e0b">🎬 Media</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Spotify will let you stream imported audio files on other devices</h2>
+    <p class="article-original-title">原題: <em>Spotify will let you stream imported audio files on other devices</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The company is revamping its Local Files feature, which will let you share uploads with up to 10 other people.Long before YouTube Music and Apple Music even existed and started offering similar options , Spotify allowed users to add their own audio files and have access to them alongside streaming tracks.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The company is revamping its Local Files feature, which will let you share uploads with up to 10 other people.Long before YouTube Music and Apple Music even existed and started offering similar options , Spotify allowed users to add their own audio files and have access to them alongside streaming tracks.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2349286/spotify-will-let-you-stream-imported-audio-files-on-other-devices/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="28">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Meta Quest headsets are getting more 3D movies from Peacock</h2>
+    <p class="article-original-title">原題: <em>Meta Quest headsets are getting more 3D movies from Peacock</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">You can now enjoy more 3D content on the Quest 3 and 3S headsets.Peacock has added more than 20 3D version of movies to the Meta Quest 3 and 3S headsets this month, with more NBCUniversal titles to follow in 2027.The new movies you can enjoy on the headsets&#x27; cinema-scale virtual screen include Jurassic Park , the How to Train Your Dragon trilogy, the Kung Fu Panda series and the Shrek films.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">You can now enjoy more 3D content on the Quest 3 and 3S headsets.Peacock has added more than 20 3D version of movies to the Meta Quest 3 and 3S headsets this month, with more NBCUniversal titles to follow in 2027.The new movies you can enjoy on the headsets&#x27; cinema-scale virtual screen include Jurassic Park , the How to Train Your Dragon trilogy, the Kung Fu Panda series and the Shrek films.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348801/meta-quest-headsets-3d-movies-peacock/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Media" data-index="29">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f59e0b">🎬 Media</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">LinkedIn teams up with Spotify so you can tag books and podcasts that have influenced you</h2>
+    <p class="article-original-title">原題: <em>LinkedIn teams up with Spotify so you can tag books and podcasts that have influenced you</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The platform is also revamping recommendations.Most people treat their LinkedIn profile like a resume, but the company is working on new tools that will allow people to add more than just their work history.The professional networking site is adding a new &quot;influences&quot; section that enables people to add Spotify links to books and podcasts that have been influential to your career.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The platform is also revamping recommendations.Most people treat their LinkedIn profile like a resume, but the company is working on new tools that will allow people to add more than just their work history.The professional networking site is adding a new &quot;influences&quot; section that enables people to add Spotify links to books and podcasts that have been influential to your career.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348772/linkedin-teams-up-with-spotify-so-you-can-tag-books-and-podcasts-that-have-influenced-you/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="30">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">LG&#x27;s new 45-inch 5K2K OLED gaming monitor has an AI assistant for some reason</h2>
+    <p class="article-original-title">原題: <em>LG&#x27;s new 45-inch 5K2K OLED gaming monitor has an AI assistant for some reason</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Because gamers really need AI tips on demand.LG is continuing the monitor brightness war with the UltraGear evo GX9, its new 45-inch ultrawide OLED gaming monitor that can reach up to an eye-watering 1,700 nits of peak brightness.But its most unique feature is LG&#x27;s AIByME &quot;AI sidekick,&quot; which can deliver game tips or assistance with productivity software on demand.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Because gamers really need AI tips on demand.LG is continuing the monitor brightness war with the UltraGear evo GX9, its new 45-inch ultrawide OLED gaming monitor that can reach up to an eye-watering 1,700 nits of peak brightness.But its most unique feature is LG&#x27;s AIByME &quot;AI sidekick,&quot; which can deliver game tips or assistance with productivity software on demand.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2349248/lg-45-inch-5k2k-oled-gaming-monitor-has-an-ai-assistant-for-some-reason/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+        </main>
+
+        <footer class="footer">
+            <p>本ページは公開記事をもとに自動生成しています。数値や仕様は必ず元記事で確認してください。</p>
+            <p>JSON データは同じフォルダ内の tech_news_digest.json で参照できます。</p>
+        </footer>
+    </div>
+
+    <script>
+
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const articleCards = document.querySelectorAll('.article-card');
+        const searchInput = document.getElementById('search-input');
+
+        let activeCategory = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            articleCards.forEach(card => {
+                const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+                const searchableText = card.innerText.toLowerCase();
+                const matchesQuery = !query || searchableText.includes(query);
+                card.style.display = matchesCategory && matchesQuery ? '' : 'none';
+            });
+        }
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+                activeCategory = button.dataset.category;
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    
+    </script>
+</body>
+</html>
