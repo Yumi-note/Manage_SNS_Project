@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外テックニュース日本語まとめ</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a0f1d;
+            --panel: rgba(13, 20, 36, 0.92);
+            --line: rgba(132, 152, 187, 0.25);
+            --text: #eef3ff;
+            --muted: #adc1dd;
+            --accent: #7dd3fc;
+            --accent-strong: #38bdf8;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 26%),
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 20%),
+                linear-gradient(180deg, #07101f 0%, #0b1327 48%, #0a0f1d 100%);
+            color: var(--text);
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(18, 27, 48, 0.96), rgba(10, 17, 32, 0.96));
+            box-shadow: var(--shadow);
+        }
+
+        .hero-nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3.3rem);
+            line-height: 1.1;
+        }
+
+        .timestamp,
+        .description {
+            color: var(--muted);
+        }
+
+        .control-panel {
+            margin: 20px 0 28px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .control-header h2 {
+            margin: 0 0 6px;
+        }
+
+        .control-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        #search-input {
+            width: min(100%, 360px);
+            min-height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .category-btn {
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #06111f;
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .article-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .article-card {
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(12, 18, 34, 0.96), rgba(14, 22, 39, 0.9));
+            box-shadow: var(--shadow);
+        }
+
+        .card-topline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .category-chip,
+        .source-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .source-chip {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+        }
+
+        .article-title {
+            margin: 0 0 10px;
+            font-size: clamp(1.45rem, 2vw, 2rem);
+            line-height: 1.35;
+        }
+
+        .article-original-title {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        .security-alert {
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .article-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .article-section h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .article-paragraph {
+            margin: 0 0 14px;
+            color: #dce7f8;
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .company-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .company-link,
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(125, 211, 252, 0.3);
+        }
+
+        .company-link {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .article-actions {
+            margin-top: 22px;
+        }
+
+        .footer {
+            padding: 28px 8px 40px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 6px 0;
+        }
+
+        .action-link.primary {
+            color: #06111f;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #22d3ee);
+            border-color: transparent;
+        }
+
+        @media (max-width: 720px) {
+            .page-shell {
+                padding: 14px;
+            }
+
+            .hero,
+            .control-panel,
+            .article-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .control-header {
+                align-items: stretch;
+            }
+
+            #search-input {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-nav">
+                <a class="nav-link" href="../../index.html">HOME</a>
+                <a class="nav-link" href="../index.html">この日の記事一覧</a>
+            </div>
+            <div class="hero-copy">
+                <p class="eyebrow">Global Tech News Digest</p>
+                <h1>海外テックニュース 日本語まとめ</h1>
+                <p class="timestamp">2026年12月17日 07:00 JST に収集した記事を掲載しています。</p>
+                <p class="description">各カードには本文寄りの日本語訳を掲載し、記事中で触れた企業は別ページの解説リンクとして分離しています。</p>
+            </div>
+        </header>
+
+        <section class="control-panel">
+            <div class="control-header">
+                <div>
+                    <h2>記事を探す</h2>
+                    <p>カテゴリとキーワードで一覧を絞り込めます。</p>
+                </div>
+                <input type="text" id="search-input" placeholder="タイトル・本文・媒体名で検索">
+            </div>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">すべて (30)</button>
+<button class="category-btn" data-category="AI/ML" style="--accent:#10b981">🤖 AI/ML (26)</button>
+<button class="category-btn" data-category="Enterprise" style="--accent:#3b82f6">🏢 Enterprise (1)</button>
+<button class="category-btn" data-category="Security" style="--accent:#f97316">🔒 Security (1)</button>
+<button class="category-btn" data-category="Startups" style="--accent:#8b5cf6">🚀 Startups (2)</button>
+            </div>
+        </section>
+
+        <main class="article-list" id="articles-container">
+            <article class="article-card" data-category="Startups" data-index="1">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">How Higgsfield built a fast-growing business around AI video</h2>
+    <p class="article-original-title">原題: <em>How Higgsfield built a fast-growing business around AI video</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Higgsfield, which makes AI tools that let creators and businesses produce professional-looking video, is one of the fastest-growing companies in the competitive AI startup sector.Earlier this month, the three-year-old company was reportedly preparing to close an extension to its funding round that would value it at approximately $15 billion, nearly tripling its valuation in four months.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Higgsfield, which makes AI tools that let creators and businesses produce professional-looking video, is one of the fastest-growing companies in the competitive AI startup sector.Earlier this month, the three-year-old company was reportedly preparing to close an extension to its funding round that would value it at approximately $15 billion, nearly tripling its valuation in four months.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/techcrunch.html" target="_blank" rel="noopener noreferrer" class="company-link">TechCrunch の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/16/how-higgsfield-built-a-fast-growing-business-around-ai-video/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="2">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Apple&#x27;s Vision Pro &quot;feels like a dead product&quot; to its own retail staff</h2>
+    <p class="article-original-title">原題: <em>Apple&#x27;s Vision Pro &quot;feels like a dead product&quot; to its own retail staff</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Apple’s Vision Pro was supposed to be the next iPhone, but it became clear pretty quickly that was never going to happen, and now Apple is quietly letting the hefty headset fade away, according to Bloomberg News .Apple unveiled the Vision Pro at its Worldwide Developers Conference in 2023, after roughly eight years of development.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Apple’s Vision Pro was supposed to be the next iPhone, but it became clear pretty quickly that was never going to happen, and now Apple is quietly letting the hefty headset fade away, according to Bloomberg News .Apple unveiled the Vision Pro at its Worldwide Developers Conference in 2023, after roughly eight years of development.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a> <a href="companies/techcrunch.html" target="_blank" rel="noopener noreferrer" class="company-link">TechCrunch の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/16/apples-vision-pro-feels-like-a-dead-product-to-its-own-retail-staff/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="3">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Meta&#x27;s Muse can now make images and videos, so brace for holiday AI slop</h2>
+    <p class="article-original-title">原題: <em>Meta&#x27;s Muse can now make images and videos, so brace for holiday AI slop</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Meta has announced new image and video generation capabilities for its popular consumer agent Muse.Founder and CEO Mark Zuckerberg revealed the update in a social media post Wednesday, unveiling two new AI models that make the newfound media-generating capabilities possible: Muse Video 2 and Muse Image 2, both of which were developed by Meta’s Superintelligence Labs.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Meta has announced new image and video generation capabilities for its popular consumer agent Muse.Founder and CEO Mark Zuckerberg revealed the update in a social media post Wednesday, unveiling two new AI models that make the newfound media-generating capabilities possible: Muse Video 2 and Muse Image 2, both of which were developed by Meta’s Superintelligence Labs.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/16/metas-muse-can-now-make-images-and-videos-so-brace-for-holiday-ai-slop/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="4">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Former AI researchers allege OpenAI and Anthropic bent safety standards to stay competitive</h2>
+    <p class="article-original-title">原題: <em>Former AI researchers allege OpenAI and Anthropic bent safety standards to stay competitive</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Eight days before Anthropic launched Claude Opus 4 in May 2025, the AI company allegedly loosened its own security requirements.At rival OpenAI, safety researchers say they were told to put a positive spin on evidence of AI misbehavior, while the teams responsible for launching models signed off on their own safety cases.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Eight days before Anthropic launched Claude Opus 4 in May 2025, the AI company allegedly loosened its own security requirements.At rival OpenAI, safety researchers say they were told to put a positive spin on evidence of AI misbehavior, while the teams responsible for launching models signed off on their own safety cases.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/16/former-ai-researchers-allege-openai-and-anthropic-bent-safety-standards-to-stay-competitive/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="5">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Fintech VC Ribbit Capital eyes $1.5B across 3 new funds</h2>
+    <p class="article-original-title">原題: <em>Fintech VC Ribbit Capital eyes $1.5B across 3 new funds</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Ribbit Capital , a Silicon Valley venture firm that has backed some of the world’s biggest fintechs, is back in the fundraising market and could raise as much as $1.5 billion, filings with the Securities and Exchange Commission (SEC) revealed Wednesday.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Ribbit Capital , a Silicon Valley venture firm that has backed some of the world’s biggest fintechs, is back in the fundraising market and could raise as much as $1.5 billion, filings with the Securities and Exchange Commission (SEC) revealed Wednesday.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/16/fintech-vc-ribbit-capital-eyes-1-5b-across-three-new-funds/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="6">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">This compact 45W power bank with two built-in cables is down to $30</h2>
+    <p class="article-original-title">原題: <em>This compact 45W power bank with two built-in cables is down to $30</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. The 10,000mAh power bank can charge up to three devices simultaneously and comes with two USB-C cables. ﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. The 10,000mAh power bank can charge up to three devices simultaneously and comes with two USB-C cables. ﻿</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/gadgets/1057643/baseus-picogo-ar11-power-bank-two-usb-c-cablesdeal-sale" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="7">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Apple Vision Pro availability has reportedly dried up at most of Apple’s stores</h2>
+    <p class="article-original-title">原題: <em>Apple Vision Pro availability has reportedly dried up at most of Apple’s stores</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. According to Bloomberg, Apple store employees say the Vision Pro ‘feels like a dead product. ’﻿</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. According to Bloomberg, Apple store employees say the Vision Pro ‘feels like a dead product. ’﻿</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1057759/apple-vision-pro-low-supply" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="8">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Alexa is coming to the Amazon Photos app</h2>
+    <p class="article-original-title">原題: <em>Alexa is coming to the Amazon Photos app</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. You can ask Alexa to find images or create an album of highlights from a special event.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. You can ask Alexa to find images or create an album of highlights from a special event.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/amazon.html" target="_blank" rel="noopener noreferrer" class="company-link">Amazon の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1057600/amazon-alexa-smart-assistant-photos-mobile-app-search" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="9">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Avengers: Doomsday is the quintessential Marvel disappointment</h2>
+    <p class="article-original-title">原題: <em>Avengers: Doomsday is the quintessential Marvel disappointment</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. The Russo bros. ’ latest superhero spectacle embodies everything that has been terrible about this franchise lately.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. The Russo bros. ’ latest superhero spectacle embodies everything that has been terrible about this franchise lately.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/entertainment/1057402/avengers-doomsday-review" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="10">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">I tested dozens of cases for the Switch 2 and these are the best</h2>
+    <p class="article-original-title">原題: <em>I tested dozens of cases for the Switch 2 and these are the best</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Including cases that protect your Switch 2 as you play, and others that can keep it scratch-free during transit.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Including cases that protect your Switch 2 as you play, and others that can keep it scratch-free during transit.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/reviews/691319/best-switch-2-cases" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="11">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Top Home Depot Promo Codes: 30% Off in December 2026</h2>
+    <p class="article-original-title">原題: <em>Top Home Depot Promo Codes: 30% Off in December 2026</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The company pretty much invented the hardware superstore when it began in 1978, simply by being so big.It inflated the neighborhood tool shop into a whole city of lumber, hammers, caulk, power saws, and big rolls of wire.I would know I’m in a Home Depot blindfolded because of a distinct quality to the air—crisp and particulate, smelling like wood dust, paint, and the oiled metal of power tools.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The company pretty much invented the hardware superstore when it began in 1978, simply by being so big.It inflated the neighborhood tool shop into a whole city of lumber, hammers, caulk, power saws, and big rolls of wire.I would know I’m in a Home Depot blindfolded because of a distinct quality to the air—crisp and particulate, smelling like wood dust, paint, and the oiled metal of power tools.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/home-depot-promo-code/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="12">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Best Pura Promo Codes: $20 Off for 2026</h2>
+    <p class="article-original-title">原題: <em>Best Pura Promo Codes: $20 Off for 2026</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A scent diffuser can make a big difference in your day-to-day quality of life.I didn’t think they were all that special until I started testing them, and now I can’t imagine my home not smelling great all the time.Pura makes many of our favorite diffusers , and with a Pura discount code, you can make the initial investment more affordable.You can also use a Pura coupon code on scent refills.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A scent diffuser can make a big difference in your day-to-day quality of life.I didn’t think they were all that special until I started testing them, and now I can’t imagine my home not smelling great all the time.Pura makes many of our favorite diffusers , and with a Pura discount code, you can make the initial investment more affordable.You can also use a Pura coupon code on scent refills.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/pura-promo-code/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="13">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Best Dermstore Coupons: 25% Off for 2026</h2>
+    <p class="article-original-title">原題: <em>Best Dermstore Coupons: 25% Off for 2026</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">You can trust what you buy at Dermstore.Unlike Sephora and Ulta, Dermstore focuses on dermatologist-tested brands, like EltaMD, SkinCeuticals, and SkinMedica—many of which you won’t find at these other stores.Also, Dermstore doesn’t just sell skincare; the retailer carries beauty tools and wellness gadgets, from LED masks to Theraguns and sex toys .And many of these products are FSA/HSA eligible .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">You can trust what you buy at Dermstore.Unlike Sephora and Ulta, Dermstore focuses on dermatologist-tested brands, like EltaMD, SkinCeuticals, and SkinMedica—many of which you won’t find at these other stores.Also, Dermstore doesn’t just sell skincare; the retailer carries beauty tools and wellness gadgets, from LED masks to Theraguns and sex toys .And many of these products are FSA/HSA eligible .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/dermstore-promo-code/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="14">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Best ABT Promo Codes, Discounts, and Savings for December 2026</h2>
+    <p class="article-original-title">原題: <em>Best ABT Promo Codes, Discounts, and Savings for December 2026</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">ABT Electronics is known for selling electronics like Canon cameras, Sony headphones, and Samsung TVs.It’s in the name, after all.But beyond electronics, the giant retailer also offers furniture, mattresses, exercise equipment, appliances, and more.With only a single location—a warehouse in the Chicago suburbs—it might not be feasible to shop in person.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">ABT Electronics is known for selling electronics like Canon cameras, Sony headphones, and Samsung TVs.It’s in the name, after all.But beyond electronics, the giant retailer also offers furniture, mattresses, exercise equipment, appliances, and more.With only a single location—a warehouse in the Chicago suburbs—it might not be feasible to shop in person.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/abt-promo-code/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="15">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">My AI Agents Are Starting to Anticipate My Needs, and I’m Scared</h2>
+    <p class="article-original-title">原題: <em>My AI Agents Are Starting to Anticipate My Needs, and I’m Scared</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">I’ve recently embarked on some adventures with scary-smart, data-hungry AI agents—and a novel alternative offered by a startup.I set up Meta’s Muse , but I only had time to ask one thing—“How would I buy a Bengal kitten ?”—before I got distracted by other tasks.Over the next few days, the agent became completely consumed with the idea, and began pestering me daily with “relevant” updates.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">I’ve recently embarked on some adventures with scary-smart, data-hungry AI agents—and a novel alternative offered by a startup.I set up Meta’s Muse , but I only had time to ask one thing—“How would I buy a Bengal kitten ?”—before I got distracted by other tasks.Over the next few days, the agent became completely consumed with the idea, and began pestering me daily with “relevant” updates.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/my-ai-agents-are-anticipating-my-needs-help/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="16">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">LG TV firmware suggests performance tuned for reviews site, not real-life content</h2>
+    <p class="article-original-title">原題: <em>LG TV firmware suggests performance tuned for reviews site, not real-life content</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">LG explains why its TV firmware mentions reviews-site “RTINGS.” Reviews site RTINGS recently uncovered references to its benchmarks within some TVs’ firmware, raising questions about whether manufacturers are tweaking code to make their devices perform better on the site’s tests without actually improving real-world performance.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">LG explains why its TV firmware mentions reviews-site “RTINGS.” Reviews site RTINGS recently uncovered references to its benchmarks within some TVs’ firmware, raising questions about whether manufacturers are tweaking code to make their devices perform better on the site’s tests without actually improving real-world performance.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/gadgets/2026/12/lg-tv-firmware-suggests-performance-tuned-for-reviews-site-not-real-life-content/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="17">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Russia lured foreigners to fight in Ukraine using Silicon Valley&#x27;s AI tools</h2>
+    <p class="article-original-title">原題: <em>Russia lured foreigners to fight in Ukraine using Silicon Valley&#x27;s AI tools</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">US tech firms found Russian recruiters using their AI and social media tools.A shadowy operation trying to recruit foreign nationals to fight for the Russian military in Ukraine used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">US tech firms found Russian recruiters using their AI and social media tools.A shadowy operation trying to recruit foreign nationals to fight for the Russian military in Ukraine used AI-generated images, vibe-coded software, and social media apps such as Facebook and Instagram.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a> <a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/ai/2026/12/russia-used-anthropic-openai-and-meta-tools-to-recruit-foreigners-for-putins-war/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="18">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Google’s hard stance on AI search in schools just cost it $1 billion</h2>
+    <p class="article-original-title">原題: <em>Google’s hard stance on AI search in schools just cost it $1 billion</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">FTC gets Google to cave to parents’ demands on AI search in schools.On Wednesday, Google agreed to pay $1 billion to resolve Federal Trade Commission claims that it deceptively rolled out Gemini to users under the age of 13 and improperly collected children’s data.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">FTC gets Google to cave to parents’ demands on AI search in schools.On Wednesday, Google agreed to pay $1 billion to resolve Federal Trade Commission claims that it deceptively rolled out Gemini to users under the age of 13 and improperly collected children’s data.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/tech-policy/2026/12/google-will-pay-1b-ftc-settlement-let-kids-opt-out-of-ai-in-schools/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="19">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">China says Donald Trump and Xi Jinping agreed to &quot;cooperate&quot; on chips</h2>
+    <p class="article-original-title">原題: <em>China says Donald Trump and Xi Jinping agreed to &quot;cooperate&quot; on chips</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">US president offered to export more semiconductors despite scrutiny over Nvidia scandal.Xi Jinping and Donald Trump have agreed to cooperate on semiconductors after meeting at the G20 summit in Miami, according to Chinese state media, despite US efforts to tighten controls over chip exports to China in the wake of the Nvidia scandal.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">US president offered to export more semiconductors despite scrutiny over Nvidia scandal.Xi Jinping and Donald Trump have agreed to cooperate on semiconductors after meeting at the G20 summit in Miami, according to Chinese state media, despite US efforts to tighten controls over chip exports to China in the wake of the Nvidia scandal.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/nvidia.html" target="_blank" rel="noopener noreferrer" class="company-link">NVIDIA の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/tech-policy/2026/12/china-says-donald-trump-and-xi-jinping-agreed-to-cooperate-on-chips/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="20">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Everyone&#x27;s pivoting to military space—except this deep space startup</h2>
+    <p class="article-original-title">原題: <em>Everyone&#x27;s pivoting to military space—except this deep space startup</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Can one build a profitable space company whose primary purpose is space exploration?Lauren Lyons has worked for many of the space industry’s best-known launch startups.She spent five years at SpaceX in the 2010s, becoming one of the first people to appear on the company’s popular Falcon 9 webcasts.She also had stints at Blue Origin and Firefly Aerospace.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Can one build a profitable space company whose primary purpose is space exploration?Lauren Lyons has worked for many of the space industry’s best-known launch startups.She spent five years at SpaceX in the 2010s, becoming one of the first people to appear on the company’s popular Falcon 9 webcasts.She also had stints at Blue Origin and Firefly Aerospace.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/spacex.html" target="_blank" rel="noopener noreferrer" class="company-link">SpaceX の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/space/2026/12/everyones-pivoting-to-military-space-except-this-deep-space-startup/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="21">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Download: The internet’s bot takeover and introducing AI @ Work</h2>
+    <p class="article-original-title">原題: <em>The Download: The internet’s bot takeover and introducing AI @ Work</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: The US, China, and Europe have clashed over AI at the G20 summit.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.Find out which viral trends went global, and the one thing that got people to stop browsing for a few minutes this year .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Plus: The US, China, and Europe have clashed over AI at the G20 summit.This is today&#x27;s edition of The Download , our weekday newsletter that provides a daily dose of what&#x27;s going on in the world of technology.Find out which viral trends went global, and the one thing that got people to stop browsing for a few minutes this year .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1148243/the-download-internet-bot-takeover-ai-at-work/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="22">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Bots have taken over the internet. The data confirms it</h2>
+    <p class="article-original-title">原題: <em>Bots have taken over the internet. The data confirms it</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The largest identifiable subset of those bots actually came from Google, which still operates a search engine somewhere underneath all those AI features, and uses search crawlers to index websites as it has done for decades.But its share of traffic (among web crawlers that identify themselves) fell from 37% in January to 26% in November, as bot traffic from OpenAI and Apple shot up.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The largest identifiable subset of those bots actually came from Google, which still operates a search engine somewhere underneath all those AI features, and uses search crawlers to index websites as it has done for decades.But its share of traffic (among web crawlers that identify themselves) fell from 37% in January to 26% in November, as bot traffic from OpenAI and Apple shot up.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/apple.html" target="_blank" rel="noopener noreferrer" class="company-link">Apple の解説</a> <a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a> <a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1153039/bots-have-taken-over-the-internet-the-data-confirms-it/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Enterprise" data-index="23">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#3b82f6">🏢 Enterprise</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Modernizing enterprise infrastructure for AI</h2>
+    <p class="article-original-title">原題: <em>Modernizing enterprise infrastructure for AI</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">After more than a decade of public cloud as the default destination, the cloud-first era is giving way to a more flexible model.In association with Hitachi Vantara and Cisco For 15 years, cloud-first was the prevailing approach for enterprise IT.The presumption was that new workloads belonged in the cloud, unless there was a compelling exception.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">After more than a decade of public cloud as the default destination, the cloud-first era is giving way to a more flexible model.In association with Hitachi Vantara and Cisco For 15 years, cloud-first was the prevailing approach for enterprise IT.The presumption was that new workloads belonged in the cloud, unless there was a compelling exception.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1148691/modernizing-enterprise-infrastructure-for-ai/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="24">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Making data security an advantage in the AI era</h2>
+    <p class="article-original-title">原題: <em>Making data security an advantage in the AI era</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Tokenization can help organizations protect sensitive information without limiting its value for analytics, AI, and innovation.In partnership with Capital One Software From accelerating analytics to training more capable models, artificial intelligence promises to help enterprises extract new value from their data.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Tokenization can help organizations protect sensitive information without limiting its value for analytics, AI, and innovation.In partnership with Capital One Software From accelerating analytics to training more capable models, artificial intelligence promises to help enterprises extract new value from their data.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1148156/making-data-security-an-advantage-in-the-ai-era/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="25">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Introducing AI @ Work</h2>
+    <p class="article-original-title">原題: <em>Introducing AI @ Work</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Coming in January, a new guide to AI in the workplace from MIT Technology Review.For more than 125 years, we’ve been writing about the ways technology is changing the world.In recent years that has meant we have concentrated much of our attention on AI.Our journalism has dug into how the technology is being developed, who is building it, how it works, and what effects it is having on the world.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Coming in January, a new guide to AI in the workplace from MIT Technology Review.For more than 125 years, we’ve been writing about the ways technology is changing the world.In recent years that has meant we have concentrated much of our attention on AI.Our journalism has dug into how the technology is being developed, who is building it, how it works, and what effects it is having on the world.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/16/1153290/introducing-ai-work/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="26">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">US Senate approves ban on cars made by Chinese automakers</h2>
+    <p class="article-original-title">原題: <em>US Senate approves ban on cars made by Chinese automakers</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">It comes with an amendment from the version the House had approved.The United States Senate has voted to pass its version of the Connected Vehicle Security Act of 2026, less than a week after the Congress had approved it.Under the terms of the bill, Chinese vehicles can&#x27;t be imported and sold into, as well as manufactured in, the US through at least 2042.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">It comes with an amendment from the version the House had approved.The United States Senate has voted to pass its version of the Connected Vehicle Security Act of 2026, less than a week after the Congress had approved it.Under the terms of the bill, Chinese vehicles can&#x27;t be imported and sold into, as well as manufactured in, the US through at least 2042.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348861/senate-approves-ban-on-cars-made-by-chinese-automakers/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Security" data-index="27">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f97316">🔒 Security</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    <p class="security-alert">🔒 セキュリティエンジニア向け重要記事 — キーワードベースの分類でセキュリティ関連と判定されました（Grok未設定のためフォールバック）</p>
+
+    <h2 class="article-title">The Justice Department was targeted in an AI-powered cyberattack</h2>
+    <p class="article-original-title">原題: <em>The Justice Department was targeted in an AI-powered cyberattack</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">It was part of the recent series of cyberattacks on US government agencies that exploit a Microsoft vulnerability.The Department of Justice has confirmed to Politico that it had suffered a breach, which impacted a &quot;legacy system that was being decommissioned.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">It was part of the recent series of cyberattacks on US government agencies that exploit a Microsoft vulnerability.The Department of Justice has confirmed to Politico that it had suffered a breach, which impacted a &quot;legacy system that was being decommissioned.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/microsoft.html" target="_blank" rel="noopener noreferrer" class="company-link">Microsoft の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348824/justice-department-targeted-ai-powered-cyberattack/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="28">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Muse can now create and edit longer videos</h2>
+    <p class="article-original-title">原題: <em>Muse can now create and edit longer videos</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The AI agent’s image generation tools have also gotten an upgrade.Meta is adding more visual capabilities to its AI suite.The company has announced two new models that its Muse AI agent and other Meta apps can use to handle queries about video and images.Its new Muse Video 2 model can create individual video clips up to 30 seconds long with synced audio from a natural language prompt.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The AI agent’s image generation tools have also gotten an upgrade.Meta is adding more visual capabilities to its AI suite.The company has announced two new models that its Muse AI agent and other Meta apps can use to handle queries about video and images.Its new Muse Video 2 model can create individual video clips up to 30 seconds long with synced audio from a natural language prompt.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348799/muse-can-now-create-and-edit-longer-videos/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="29">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The latest lawsuit against AI companies claims frontier models can cause &#x27;ultrahazardous activity&#x27;</h2>
+    <p class="article-original-title">原題: <em>The latest lawsuit against AI companies claims frontier models can cause &#x27;ultrahazardous activity&#x27;</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">OpenAI, Anthropic, Meta and Google are among the defendants in this latest call for AI regulation.A group of four state attorneys general has launched a new legal case against AI companies.The latest lawsuit echoes several recent calls to place restrictions on these businesses, especially in regard to the creation of frontier models, referred to as &quot;high-risk AI&quot; in the complaint.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">OpenAI, Anthropic, Meta and Google are among the defendants in this latest call for AI regulation.A group of four state attorneys general has launched a new legal case against AI companies.The latest lawsuit echoes several recent calls to place restrictions on these businesses, especially in regard to the creation of frontier models, referred to as &quot;high-risk AI&quot; in the complaint.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a> <a href="companies/meta.html" target="_blank" rel="noopener noreferrer" class="company-link">Meta の解説</a> <a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a> <a href="companies/spacex.html" target="_blank" rel="noopener noreferrer" class="company-link">SpaceX の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348663/the-latest-lawsuit-against-ai-companies-claims-frontier-models-can-cause-ultrahazardous-activity/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="30">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The risks of giving ChatGPT access to your computer</h2>
+    <p class="article-original-title">原題: <em>The risks of giving ChatGPT access to your computer</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">ChatGPT&#x27;s new Skydive upgrade offers some genuinely valuable features, but not without some alarming risks.OpenAI has found a new way for ChatGPT to meddle in your affairs.With the company&#x27;s new interface, Skydive, ChatGPT can now use your computer for you .You can speak or type commands, and Skydive extends the LLM&#x27;s reach to your entire machine.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">ChatGPT&#x27;s new Skydive upgrade offers some genuinely valuable features, but not without some alarming risks.OpenAI has found a new way for ChatGPT to meddle in your affairs.With the company&#x27;s new interface, Skydive, ChatGPT can now use your computer for you .You can speak or type commands, and Skydive extends the LLM&#x27;s reach to your entire machine.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2348384/risks-giving-chatgpt-computer-access/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+        </main>
+
+        <footer class="footer">
+            <p>本ページは公開記事をもとに自動生成しています。数値や仕様は必ず元記事で確認してください。</p>
+            <p>JSON データは同じフォルダ内の tech_news_digest.json で参照できます。</p>
+        </footer>
+    </div>
+
+    <script>
+
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const articleCards = document.querySelectorAll('.article-card');
+        const searchInput = document.getElementById('search-input');
+
+        let activeCategory = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            articleCards.forEach(card => {
+                const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+                const searchableText = card.innerText.toLowerCase();
+                const matchesQuery = !query || searchableText.includes(query);
+                card.style.display = matchesCategory && matchesQuery ? '' : 'none';
+            });
+        }
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+                activeCategory = button.dataset.category;
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    
+    </script>
+</body>
+</html>
