@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海外テックニュース日本語まとめ</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a0f1d;
+            --panel: rgba(13, 20, 36, 0.92);
+            --line: rgba(132, 152, 187, 0.25);
+            --text: #eef3ff;
+            --muted: #adc1dd;
+            --accent: #7dd3fc;
+            --accent-strong: #38bdf8;
+            --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(56, 189, 248, 0.22), transparent 26%),
+                radial-gradient(circle at top left, rgba(16, 185, 129, 0.16), transparent 20%),
+                linear-gradient(180deg, #07101f 0%, #0b1327 48%, #0a0f1d 100%);
+            color: var(--text);
+        }
+
+        .page-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .hero {
+            padding: 28px;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(145deg, rgba(18, 27, 48, 0.96), rgba(10, 17, 32, 0.96));
+            box-shadow: var(--shadow);
+        }
+
+        .hero-nav {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3.3rem);
+            line-height: 1.1;
+        }
+
+        .timestamp,
+        .description {
+            color: var(--muted);
+        }
+
+        .control-panel {
+            margin: 20px 0 28px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--panel);
+            backdrop-filter: blur(12px);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .control-header h2 {
+            margin: 0 0 6px;
+        }
+
+        .control-header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        #search-input {
+            width: min(100%, 360px);
+            min-height: 46px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+        }
+
+        .category-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .category-btn {
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+            color: #06111f;
+            border-color: transparent;
+            font-weight: 700;
+        }
+
+        .article-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .article-card {
+            padding: 24px;
+            border-radius: 24px;
+            border: 1px solid var(--line);
+            background: linear-gradient(180deg, rgba(12, 18, 34, 0.96), rgba(14, 22, 39, 0.9));
+            box-shadow: var(--shadow);
+        }
+
+        .card-topline {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .category-chip,
+        .source-chip {
+            display: inline-flex;
+            align-items: center;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .source-chip {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+        }
+
+        .article-title {
+            margin: 0 0 10px;
+            font-size: clamp(1.45rem, 2vw, 2rem);
+            line-height: 1.35;
+        }
+
+        .article-original-title {
+            margin: 0 0 18px;
+            color: var(--muted);
+        }
+
+        .security-alert {
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .article-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .article-section h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        .article-paragraph {
+            margin: 0 0 14px;
+            color: #dce7f8;
+            line-height: 1.9;
+            font-size: 1rem;
+        }
+
+        .company-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .company-link,
+        .action-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 14px;
+            border-radius: 14px;
+            text-decoration: none;
+            border: 1px solid rgba(125, 211, 252, 0.3);
+        }
+
+        .company-link {
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .article-actions {
+            margin-top: 22px;
+        }
+
+        .footer {
+            padding: 28px 8px 40px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .footer p {
+            margin: 6px 0;
+        }
+
+        .action-link.primary {
+            color: #06111f;
+            font-weight: 700;
+            background: linear-gradient(135deg, #7dd3fc, #22d3ee);
+            border-color: transparent;
+        }
+
+        @media (max-width: 720px) {
+            .page-shell {
+                padding: 14px;
+            }
+
+            .hero,
+            .control-panel,
+            .article-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .control-header {
+                align-items: stretch;
+            }
+
+            #search-input {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-nav">
+                <a class="nav-link" href="../../index.html">HOME</a>
+                <a class="nav-link" href="../index.html">この日の記事一覧</a>
+            </div>
+            <div class="hero-copy">
+                <p class="eyebrow">Global Tech News Digest</p>
+                <h1>海外テックニュース 日本語まとめ</h1>
+                <p class="timestamp">2027年1月1日 21:38 JST に収集した記事を掲載しています。</p>
+                <p class="description">各カードには本文寄りの日本語訳を掲載し、記事中で触れた企業は別ページの解説リンクとして分離しています。</p>
+            </div>
+        </header>
+
+        <section class="control-panel">
+            <div class="control-header">
+                <div>
+                    <h2>記事を探す</h2>
+                    <p>カテゴリとキーワードで一覧を絞り込めます。</p>
+                </div>
+                <input type="text" id="search-input" placeholder="タイトル・本文・媒体名で検索">
+            </div>
+            <div class="category-buttons">
+                <button class="category-btn active" data-category="all">すべて (29)</button>
+<button class="category-btn" data-category="AI/ML" style="--accent:#10b981">🤖 AI/ML (19)</button>
+<button class="category-btn" data-category="Media" style="--accent:#f59e0b">🎬 Media (1)</button>
+<button class="category-btn" data-category="Mobile" style="--accent:#6366f1">📱 Mobile (1)</button>
+<button class="category-btn" data-category="Other" style="--accent:#6b7280">📰 Other (3)</button>
+<button class="category-btn" data-category="Security" style="--accent:#f97316">🔒 Security (2)</button>
+<button class="category-btn" data-category="Startups" style="--accent:#8b5cf6">🚀 Startups (3)</button>
+            </div>
+        </section>
+
+        <main class="article-list" id="articles-container">
+            <article class="article-card" data-category="Media" data-index="1">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f59e0b">🎬 Media</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">How to regain control of your feed if you’re sticking with social media</h2>
+    <p class="article-original-title">原題: <em>How to regain control of your feed if you’re sticking with social media</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Quitting social media is easier said than done.But, if you’re tired of your feeds and aren’t ready to give up social media altogether, you can take steps to reclaim your feed across your favorite platforms.The shift reflects an evolution in how recommendation systems work.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Quitting social media is easier said than done.But, if you’re tired of your feeds and aren’t ready to give up social media altogether, you can take steps to reclaim your feed across your favorite platforms.The shift reflects an evolution in how recommendation systems work.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2027/01/01/social-medias-next-evolution-user-controlled-algorithms/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="2">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">SPACs are back, and robot makers are lining up to use them</h2>
+    <p class="article-original-title">原題: <em>SPACs are back, and robot makers are lining up to use them</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Robot cars, drones, satellites – you name it.In 2026, robotics companies trying to apply their autonomous tech to the real world confronted the capital constraints of their ambitions.Public stock markets seemed to provide an answer.Nearly a dozen robotics-related companies debuted on U.S.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Robot cars, drones, satellites – you name it.In 2026, robotics companies trying to apply their autonomous tech to the real world confronted the capital constraints of their ambitions.Public stock markets seemed to provide an answer.Nearly a dozen robotics-related companies debuted on U.S.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2027/01/01/spacs-are-back-and-robot-makers-are-lining-up-to-use-them/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="3">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The government squeezes in one more startup stake before 2027</h2>
+    <p class="article-original-title">原題: <em>The government squeezes in one more startup stake before 2027</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">As 2026 draws to a close, the government is lining up one last startup stake.The Federal Aviation Administration said Thursday it has secured a warrant in Air Space Intelligence, a Boston company whose AI software helps manage air traffic.The warrant covers up to 10% of the company, according to The Wall Street Journal, which first reported the deal.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">As 2026 draws to a close, the government is lining up one last startup stake.The Federal Aviation Administration said Thursday it has secured a warrant in Air Space Intelligence, a Boston company whose AI software helps manage air traffic.The warrant covers up to 10% of the company, according to The Wall Street Journal, which first reported the deal.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/31/the-government-squeezes-in-one-more-startup-stake-before-2027/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="4">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">AI is coming up with math that even experts find strange</h2>
+    <p class="article-original-title">原題: <em>AI is coming up with math that even experts find strange</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">AI might actually be coming up with new ideas now.As a new New York Times piece notes, OpenAI turned its AI agents loose this fall to go hunting for breakthroughs in math and computer science.Using a blend of the two that’s now being called “tensor geometry,” they cracked the Riemann hypothesis, often described as the biggest unsolved problem in math.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">AI might actually be coming up with new ideas now.As a new New York Times piece notes, OpenAI turned its AI agents loose this fall to go hunting for breakthroughs in math and computer science.Using a blend of the two that’s now being called “tensor geometry,” they cracked the Riemann hypothesis, often described as the biggest unsolved problem in math.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="5">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">TechCrunch</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The AI graveyard: a running list of projects and startups that didn&#x27;t make it</h2>
+    <p class="article-original-title">原題: <em>The AI graveyard: a running list of projects and startups that didn&#x27;t make it</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">It’s been a rough year for some AI startups.In October, chatbot platform Character.ai filed for bankruptcy just five years after its founding.Since then, OpenAI-backed note-taking app Mem has announced it will close in January .Vibe-coding startup Rocket set its shutdown for Dec.31, rival Anything is dropping its AI app builder, and AI dating app Sitch plans to close at year’s end .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">It’s been a rough year for some AI startups.In October, chatbot platform Character.ai filed for bankruptcy just five years after its founding.Since then, OpenAI-backed note-taking app Mem has announced it will close in January .Vibe-coding startup Rocket set its shutdown for Dec.31, rival Anything is dropping its AI app builder, and AI dating app Sitch plans to close at year’s end .</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a> <a href="companies/microsoft.html" target="_blank" rel="noopener noreferrer" class="company-link">Microsoft の解説</a> <a href="companies/openai.html" target="_blank" rel="noopener noreferrer" class="company-link">OpenAI の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="6">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Plaud says a hacker may have accessed your private recordings and conversations</h2>
+    <p class="article-original-title">原題: <em>Plaud says a hacker may have accessed your private recordings and conversations</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Posts from this author will be added to your daily email digest and your homepage feed.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Posts from this author will be added to your daily email digest and your homepage feed.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="7">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Google raises Pixel 11 prices by up to $350</h2>
+    <p class="article-original-title">原題: <em>Google raises Pixel 11 prices by up to $350</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. The base Pixel 11 Pro now costs $1,199 instead of $1,099.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. The base Pixel 11 Pro now costs $1,199 instead of $1,099.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/tech/1063999/google-pixel-11-price-hike" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="8">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Anthropic says it ‘unintentionally’ sent chat and location data to a third party</h2>
+    <p class="article-original-title">原題: <em>Anthropic says it ‘unintentionally’ sent chat and location data to a third party</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Claude’s apps sent chat titles to Sift for more than two years.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Claude’s apps sent chat titles to Sift for more than two years.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/ai-artificial-intelligence/1063985/anthropic-claude-chat-location-data-sift" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="9">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Bela Lugosi’s Dracula and Boris Karloff’s Frankenstein are now in the public domain</h2>
+    <p class="article-original-title">原題: <em>Bela Lugosi’s Dracula and Boris Karloff’s Frankenstein are now in the public domain</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Public Domain Day 2027 adds the film depiction of Dr. Jekyll and Mr. Hyde, too.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. Public Domain Day 2027 adds the film depiction of Dr. Jekyll and Mr. Hyde, too.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/policy/1063572/public-domain-2027-dracula-frankenstein" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="10">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">The Verge</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Meet the new tech laws of 2027</h2>
+    <p class="article-original-title">原題: <em>Meet the new tech laws of 2027</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. New tech rules are now in force, from California to New York.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Posts from this topic will be added to your daily email digest and your homepage feed. New tech rules are now in force, from California to New York.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Startups" data-index="11">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#8b5cf6">🚀 Startups</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The Hyte Y50 Is a PC Case With Endless Aura</h2>
+    <p class="article-original-title">原題: <em>The Hyte Y50 Is a PC Case With Endless Aura</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Tempered glass side-panels were once a premium feature of high-end PC cases, so it’s a little strange to see a case with three distinct glass panels priced under $100.That’s exactly what the Hyte Y50 is, though, with a number of nice-to-have features that make it handy to build in, even if it does take up rather a lot of space on your desk or floor.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Tempered glass side-panels were once a premium feature of high-end PC cases, so it’s a little strange to see a case with three distinct glass panels priced under $100.That’s exactly what the Hyte Y50 is, though, with a number of nice-to-have features that make it handy to build in, even if it does take up rather a lot of space on your desk or floor.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/review/hyte-y50/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="12">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Death to Dry Skin! The Best Humidifiers for Winter</h2>
+    <p class="article-original-title">原題: <em>Death to Dry Skin! The Best Humidifiers for Winter</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The best humidifier will not only keep your lips kissable and hands, er, holdable throughout the dry winter season, but it can also improve your home&#x27;s air quality.At a basic level, a year-round home humidifier can reduce static electricity and keep plants healthier.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The best humidifier will not only keep your lips kissable and hands, er, holdable throughout the dry winter season, but it can also improve your home&#x27;s air quality.At a basic level, a year-round home humidifier can reduce static electricity and keep plants healthier.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/best-humidifiers/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="13">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Want a Cordless Portable Blender for Your Next Picnic? These Are Worth Considering</h2>
+    <p class="article-original-title">原題: <em>Want a Cordless Portable Blender for Your Next Picnic? These Are Worth Considering</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Cordless portable blenders weren’t really a thing a decade ago, or maybe even three years ago.But battery tech keeps getting better.The best cordless blenders we’ve tested are now fully able to make a six-pack of crushed-ice margaritas at your next picnic or blend up a berry-filled protein shake at the gym without breaking much of a sweat.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Cordless portable blenders weren’t really a thing a decade ago, or maybe even three years ago.But battery tech keeps getting better.The best cordless blenders we’ve tested are now fully able to make a six-pack of crushed-ice margaritas at your next picnic or blend up a berry-filled protein shake at the gym without breaking much of a sweat.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/best-portable-blenders-2027/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="14">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">The 17 Best EVs Coming in 2027</h2>
+    <p class="article-original-title">原題: <em>The 17 Best EVs Coming in 2027</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">In November of 2026, China&#x27;s auto industry hit a milestone.For the first time, more than half of the country&#x27;s car sales were fully electric .If we add plug-in hybrids —cars with both electric and gas drivetrains—this stat jumps to an astonishing 72.6 percent, nearly three-quarters of all autos sold.Indeed, China produced two-thirds of the world&#x27;s EVs in the first half of 2026.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">In November of 2026, China&#x27;s auto industry hit a milestone.For the first time, more than half of the country&#x27;s car sales were fully electric .If we add plug-in hybrids —cars with both electric and gas drivetrains—this stat jumps to an astonishing 72.6 percent, nearly three-quarters of all autos sold.Indeed, China produced two-thirds of the world&#x27;s EVs in the first half of 2026.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/best-evs-coming-in-2027/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="15">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">WIRED</span>
+    </div>
+
+    
+
+    <h2 class="article-title">To Start Doing What You Want to Do, First Do Less</h2>
+    <p class="article-original-title">原題: <em>To Start Doing What You Want to Do, First Do Less</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">It&#x27;s almost that time of year.Everyone you know will soon be hitting the gym, smiling while eating broccoli, or crushing out a last cigarette.For some, the gym really will become a new part of life, and that really will be the last cigarette they smoke.But most of us have probably experienced the letdown—perhaps even self-loathing—of failing to stick to a New Year’s resolution.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">It&#x27;s almost that time of year.Everyone you know will soon be hitting the gym, smiling while eating broccoli, or crushing out a last cigarette.For some, the gym really will become a new part of life, and that really will be the last cigarette they smoke.But most of us have probably experienced the letdown—perhaps even self-loathing—of failing to stick to a New Year’s resolution.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.wired.com/story/how-to-start-and-keep-a-healthy-habit/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="16">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Exotic quantum vortexes can be modeled with soap bubbles</h2>
+    <p class="article-original-title">原題: <em>Exotic quantum vortexes can be modeled with soap bubbles</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Math describing a soap solution flowing past an obstacle matches quantum behavior.In quantum fluids, huge numbers of particles share a single quantum state and behave as one, which allows them to flow without any friction.Most of these fluids exist only at temperatures close to absolute zero, and the waves that form in them usually span mere micrometers.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Math describing a soap solution flowing past an obstacle matches quantum behavior.In quantum fluids, huge numbers of particles share a single quantum state and behave as one, which allows them to flow without any friction.Most of these fluids exist only at temperatures close to absolute zero, and the waves that form in them usually span mere micrometers.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Other" data-index="17">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#6b7280">📰 Other</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Bacterial debris can reset cells&#x27; internal clocks</h2>
+    <p class="article-original-title">原題: <em>Bacterial debris can reset cells&#x27; internal clocks</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Different cells respond differently, and we don’t know what mediates the effect.In nearly every cell in the human body, a handful of proteins rise and fall in a cycle that takes about 24 hours and acts as an internal clock.These cellular clocks stay matched to the outside world by taking cues from things like light, temperature, and mealtimes.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Different cells respond differently, and we don’t know what mediates the effect.In nearly every cell in the human body, a handful of proteins rise and fall in a cycle that takes about 24 hours and acts as an internal clock.These cellular clocks stay matched to the outside world by taking cues from things like light, temperature, and mealtimes.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Security" data-index="18">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f97316">🔒 Security</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    <p class="security-alert">🔒 セキュリティエンジニア向け重要記事 — キーワードベースの分類でセキュリティ関連と判定されました（Grok未設定のためフォールバック）</p>
+
+    <h2 class="article-title">Meet the NSA&#x27;s top secret hidden figures: the Queens of Code</h2>
+    <p class="article-original-title">原題: <em>Meet the NSA&#x27;s top secret hidden figures: the Queens of Code</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Eileen Buckholtz’s new book tells the stories of NSA’s computing women from the ’60s, ’70s, and ’80s Ask someone to name a historical female computer scientist and they’ll likely point to Ada Lovelace, Grace Hopper, or Margaret Hamilton .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Eileen Buckholtz’s new book tells the stories of NSA’s computing women from the ’60s, ’70s, and ’80s Ask someone to name a historical female computer scientist and they’ll likely point to Ada Lovelace, Grace Hopper, or Margaret Hamilton .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/science/2027/01/meet-the-nsas-top-secret-hidden-figures-the-queens-of-code/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="19">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Disney rings in the new year with full trailer for Ahsoka S2</h2>
+    <p class="article-original-title">原題: <em>Disney rings in the new year with full trailer for Ahsoka S2</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">“I had a vision.I saw gods, wars, and the dark side.” We haven’t seen much about the second season of Ahsoka since the first teaser dropped during last summer’s D23 fan event.Disney+ chose to ring in the new year by dropping a full trailer for the eight-episode season and it looks like S2 is going to be action-packed.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">“I had a vision.I saw gods, wars, and the dark side.” We haven’t seen much about the second season of Ahsoka since the first teaser dropped during last summer’s D23 fan event.Disney+ chose to ring in the new year by dropping a full trailer for the eight-episode season and it looks like S2 is going to be action-packed.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/culture/2027/01/disney-rings-in-the-new-year-with-full-trailer-for-ahsoka-s2/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Other" data-index="20">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#6b7280">📰 Other</span>
+        <span class="source-chip">Ars Technica</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Strange prehistoric squid was the chunkiest of its kind</h2>
+    <p class="article-original-title">原題: <em>Strange prehistoric squid was the chunkiest of its kind</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A “relict branch” of the squid family tree bulked up in a new environment.Is it possible to recreate a soft-bodied animal that died millions of years ago based only on a small piece of bone it left behind?</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A “relict branch” of the squid family tree bulked up in a new environment.Is it possible to recreate a soft-bodied animal that died millions of years ago based only on a small piece of bone it left behind?</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://arstechnica.com/science/2027/01/strange-prehistoric-squid-was-the-chonkiest-of-its-kind/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="21">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Until breathing feels good</h2>
+    <p class="article-original-title">原題: <em>Until breathing feels good</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A story about connections, consciousness, and konks.“Potential homicide on a farm,” Huxley says from the wallscreen.“Three suspects, all of them still on site.Come on, Cu.The fresh air will do you good.” He signs it simultaneously, either to butter her up or because he has his daughter this week and his hands are in the habit.Cu’s lost track of his schedule, and her own, and a few other things.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A story about connections, consciousness, and konks.“Potential homicide on a farm,” Huxley says from the wallscreen.“Three suspects, all of them still on site.Come on, Cu.The fresh air will do you good.” He signs it simultaneously, either to butter her up or because he has his daughter this week and his hands are in the habit.Cu’s lost track of his schedule, and her own, and a few other things.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2027/01/01/1152392/fiction-until-breathing-feels-good/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Other" data-index="22">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#6b7280">📰 Other</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">How Copenhagen charts a path forward for clean shipping</h2>
+    <p class="article-original-title">原題: <em>How Copenhagen charts a path forward for clean shipping</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">In the port city, fleet transition expert Utkarsh Dubey reflects on recent progress and the work ahead.Denmark ranks among the top five countries in the Climate Change Performance Index , which tracks nations’ efforts to mitigate warming.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">In the port city, fleet transition expert Utkarsh Dubey reflects on recent progress and the work ahead.Denmark ranks among the top five countries in the Climate Change Performance Index , which tracks nations’ efforts to mitigate warming.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/31/1151823/dispatch-copenhagen-charts-path-clean-shipping/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="23">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Job titles of the future: Neural implant trainer</h2>
+    <p class="article-original-title">原題: <em>Job titles of the future: Neural implant trainer</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A postdoctoral scholar, Card is part of a team of 15 at the University of California, Davis, who work with BrainGate, an academic consortium that has been implanting these interfaces in human volunteers for more than two decades.For most of that time, the devices have decoded people’s attempted arm and hand movements; only recently did they move on to speech.Here’s what the job takes.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A postdoctoral scholar, Card is part of a team of 15 at the University of California, Davis, who work with BrainGate, an academic consortium that has been implanting these interfaces in human volunteers for more than two decades.For most of that time, the devices have decoded people’s attempted arm and hand movements; only recently did they move on to speech.Here’s what the job takes.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/30/1151811/job-titles-nicholas-card-neural-implant-trainer/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="24">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">MIT Technology Review</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Roundtables: Unveiling the 10 Breakthrough Technologies of 2027</h2>
+    <p class="article-original-title">原題: <em>Roundtables: Unveiling the 10 Breakthrough Technologies of 2027</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Join an exclusive subscriber-only unveiling of the top ten breakthrough technologies that will have the greatest impact on how we live and work in the future.Available only for MIT Technology Review subscribers.Each year, MIT Technology Review publishes an annual list of the top ten breakthrough technologies that will have the greatest impact on how we live and work in the future.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Join an exclusive subscriber-only unveiling of the top ten breakthrough technologies that will have the greatest impact on how we live and work in the future.Available only for MIT Technology Review subscribers.Each year, MIT Technology Review publishes an annual list of the top ten breakthrough technologies that will have the greatest impact on how we live and work in the future.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.technologyreview.com/2026/12/30/1154540/roundtables-unveiling-the-10-breakthrough-technologies-of-2027/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Security" data-index="25">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#f97316">🔒 Security</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    <p class="security-alert">🔒 セキュリティエンジニア向け重要記事 — キーワードベースの分類でセキュリティ関連と判定されました（Grok未設定のためフォールバック）</p>
+
+    <h2 class="article-title">Plaud users&#x27; recordings, transcriptions and AI summaries were accessed in a recent breach</h2>
+    <p class="article-original-title">原題: <em>Plaud users&#x27; recordings, transcriptions and AI summaries were accessed in a recent breach</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The AI notetaking company said it is notifying affected customers by email.AI notetaking company Plaud has disclosed a recent cybersecurity incident in which it says an unauthorized actor accessed &quot;certain recordings, transcriptions, and AI summaries belonging to a subset of our customers.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The AI notetaking company said it is notifying affected customers by email.AI notetaking company Plaud has disclosed a recent cybersecurity incident in which it says an unauthorized actor accessed &quot;certain recordings, transcriptions, and AI summaries belonging to a subset of our customers.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2361670/plaud-users-recordings-transcriptions-and-ai-summaries-were-accessed-in-cybersecurity-incident/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="26">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">FCC grants second approval for an orbital AI data center</h2>
+    <p class="article-original-title">原題: <em>FCC grants second approval for an orbital AI data center</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">American company Starcloud gets permission to deploy 88,000 satellites for its constellation.The Federal Communications Commission has granted its second approval for the deployment satellites that will be used to build an orbital AI data center.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">American company Starcloud gets permission to deploy 88,000 satellites for its constellation.The Federal Communications Commission has granted its second approval for the deployment satellites that will be used to build an orbital AI data center.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2361524/fcc-grants-second-approval-orbital-ai-data-center/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="27">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">Are Googlebooks powerful enough to replace your daily laptop?</h2>
+    <p class="article-original-title">原題: <em>Are Googlebooks powerful enough to replace your daily laptop?</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">The answer is &quot;maybe.&quot; It all depends on how you use your laptop.Google seemed poised to shake up the computer industry when it announced Android-based Googlebook laptops in early 2026.Unfortunately, while the first five laptops debuted in September with undeniably nice hardware, reviews were mixed.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">The answer is &quot;maybe.&quot; It all depends on how you use your laptop.Google seemed poised to shake up the computer industry when it announced Android-based Googlebook laptops in early 2026.Unfortunately, while the first five laptops debuted in September with undeniably nice hardware, reviews were mixed.</p></div>
+    </section>
+
+    <section class="article-section company-section">
+        <h3>関連企業の別ページ解説</h3>
+        <div class="company-links"><a href="companies/google.html" target="_blank" rel="noopener noreferrer" class="company-link">Google の解説</a></div>
+    </section>
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2356529/are-googlebooks-powerful-enough-replace-daily-laptop/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="AI/ML" data-index="28">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#10b981">🤖 AI/ML</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">5 free diagnostic apps any PC owner can use</h2>
+    <p class="article-original-title">原題: <em>5 free diagnostic apps any PC owner can use</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">Monitor your hardware, troubleshoot crashes and check how your drives are doing.Running a Windows PC without good diagnostic tools is like piloting an airplane blindfolded, especially if it&#x27;s a custom build.It can be smooth sailing when the various components are tuned and running properly, but the smallest misalignment of hardware or software behind the scenes can cause frustrating issues.</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">Monitor your hardware, troubleshoot crashes and check how your drives are doing.Running a Windows PC without good diagnostic tools is like piloting an airplane blindfolded, especially if it&#x27;s a custom build.It can be smooth sailing when the various components are tuned and running properly, but the smallest misalignment of hardware or software behind the scenes can cause frustrating issues.</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2356541/free-diagnostic-apps-pc-owners-can-use/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+<article class="article-card" data-category="Mobile" data-index="29">
+    <div class="card-topline">
+        <span class="category-chip" style="background:#6366f1">📱 Mobile</span>
+        <span class="source-chip">Engadget - Technology News &amp; Expert Reviews</span>
+    </div>
+
+    
+
+    <h2 class="article-title">This Hollywood actress helped pave the way for Wi-Fi and Bluetooth</h2>
+    <p class="article-original-title">原題: <em>This Hollywood actress helped pave the way for Wi-Fi and Bluetooth</em></p>
+
+    <section class="article-section">
+        <h3>記事の日本語要約</h3>
+        <div class="article-summary"><p class="article-paragraph">A star of the silver screen — and the mother of Wi-Fi.Hedy Lamarr might not be a familiar name now, but if you were around in the 1940s, you would have recognized her in a heartbeat.Lamarr was one of the biggest movie stars of the age, appearing in over 30 movies between 1930 and 1958, including a starring role as the titular Delilah in Cecil B.DeMille&#x27;s biblical epic Samson and Delilah .</p></div>
+    </section>
+
+    <section class="article-section">
+        <h3>English Summary</h3>
+        <div class="article-summary"><p class="article-paragraph">A star of the silver screen — and the mother of Wi-Fi.Hedy Lamarr might not be a familiar name now, but if you were around in the 1940s, you would have recognized her in a heartbeat.Lamarr was one of the biggest movie stars of the age, appearing in over 30 movies between 1930 and 1958, including a starring role as the titular Delilah in Cecil B.DeMille&#x27;s biblical epic Samson and Delilah .</p></div>
+    </section>
+
+    
+
+    <div class="article-actions">
+        <a href="https://www.engadget.com/2356528/hedy-lamarr-hollywood-actress-invented-wifi-bluetooth/" target="_blank" rel="noopener noreferrer" class="action-link primary">元記事を読む</a>
+    </div>
+</article>
+        </main>
+
+        <footer class="footer">
+            <p>本ページは公開記事をもとに自動生成しています。数値や仕様は必ず元記事で確認してください。</p>
+            <p>JSON データは同じフォルダ内の tech_news_digest.json で参照できます。</p>
+        </footer>
+    </div>
+
+    <script>
+
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const articleCards = document.querySelectorAll('.article-card');
+        const searchInput = document.getElementById('search-input');
+
+        let activeCategory = 'all';
+
+        function applyFilters() {
+            const query = searchInput.value.trim().toLowerCase();
+            articleCards.forEach(card => {
+                const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
+                const searchableText = card.innerText.toLowerCase();
+                const matchesQuery = !query || searchableText.includes(query);
+                card.style.display = matchesCategory && matchesQuery ? '' : 'none';
+            });
+        }
+
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(item => item.classList.remove('active'));
+                button.classList.add('active');
+                activeCategory = button.dataset.category;
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+    
+    </script>
+</body>
+</html>
